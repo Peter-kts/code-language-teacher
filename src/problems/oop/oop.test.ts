@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { parse } from 'acorn'
 import { describe, expect, it } from 'vitest'
 import { runTests, runTraced } from '../../js/runtime'
 import { cardFor } from '../../syntax/cards'
@@ -151,5 +152,37 @@ describe('object-oriented problems', () => {
       const atlas = scene.roots.find((r) => r.name === 'atlas')!.value
       expect(atlas.kind === 'seen' || atlas.kind === 'object').toBe(true)
     }
+  })
+
+  // The learner writes the classes themselves (da, 2026-12-03). These keep given code on purpose:
+  // fixing or predicting code is the lesson, or it is the interview's own starter.
+  const GIVEN_CODE = new Set(['oop-fix-manifest', 'oop-port-1-nouns', 'oop-port-full'])
+  const defines = (code: string, name: string) => new RegExp(`^class ${name}\\b`, 'm').test(code)
+
+  it('start from an editor with no class to fill in, so the learner writes it from scratch', () => {
+    for (const p of builds.filter((q) => !GIVEN_CODE.has(q.id))) {
+      const names = p.functionName.split(',')
+      // The port steps keep the classes earlier steps built; the step's new class is the last one named.
+      const fresh = p.group === 'oop-port' ? names.slice(-1) : names
+      for (const language of LANGUAGES) {
+        for (const name of fresh) expect(defines(p.starters[language], name), `${p.id} ${language}: ${name}`).toBe(false)
+        // ...and the editor's comments name the classes, the same way the tests do.
+        for (const name of fresh) expect(p.starters[language], `${p.id} ${language}: ${name}`).toContain(name)
+      }
+    }
+  })
+
+  it('show a syntax example in both languages, and the examples are valid code', () => {
+    const python: string[] = []
+    for (const p of OOP_PROBLEMS) {
+      expect(p.syntax, p.id).toBeDefined()
+      const { title, code } = p.syntax!
+      expect(typeof title === 'string' ? title : title.python, p.id).toMatch(/^Syntax/)
+      expect(() => parse(code.javascript, { ecmaVersion: 'latest', sourceType: 'module' }), p.id).not.toThrow()
+      python.push(code.python)
+    }
+    const done = spawnSync('python3', ['-c', 'import json, sys\nfor c in json.load(sys.stdin): compile(c, "<syntax>", "exec")'], { input: JSON.stringify(python), encoding: 'utf8' })
+    expect(done.stderr).toBe('')
+    expect(done.status).toBe(0)
   })
 })

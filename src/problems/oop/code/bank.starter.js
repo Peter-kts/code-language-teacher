@@ -1,22 +1,21 @@
-class BankAccount {
-  constructor(owner, balance = 0) {
-    this.owner = owner
-    this.balance = balance
-    this.history = [] // like "deposit 50" and "withdraw 20", oldest first
-  }
+// Bank Account. Write it from scratch.
+//
+// Write a class named BankAccount:
+//   new BankAccount(owner, balance = 0)   keeps account.owner, account.balance and
+//                                         account.history, an array like ["deposit 50", "withdraw 20"]
+//   deposit(amount)     adds it, notes "deposit <amount>" in the history, returns the new balance.
+//                       Throw an Error if the amount isn't more than 0.
+//   withdraw(amount)    takes it out, notes "withdraw <amount>", returns the new balance.
+//                       Throw an Error if the amount isn't more than 0 or is more than the balance.
+//   A refused deposit or withdrawal changes nothing.
+//
+// Need the shape of a class? The syntax box in the description shows it, and the
+// glossary has a "Classes and objects" section.
 
-  deposit(amount) {
-    // The amount must be more than 0, or throw an Error.
-    // Add it, note it in the history, and return the new balance.
-  }
 
-  withdraw(amount) {
-    // The amount must be more than 0 and no more than the balance, or throw an Error.
-    // Take it out, note it in the history, and return the new balance.
-  }
-}
 
-const account = new BankAccount("Ada", 100)
-account.deposit(50)
-account.withdraw(30)
-console.log(account.balance, account.history)
+// Try it: once BankAccount is written, select these lines and press Ctrl+/ to switch them on.
+// const account = new BankAccount("Ada", 100)
+// account.deposit(50)
+// account.withdraw(30)
+// console.log(account.balance, account.history)

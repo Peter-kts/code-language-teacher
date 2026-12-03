@@ -1,15 +1,11 @@
-class Crane {
-  constructor() {
-    this.moves = 0 // how many containers it has moved
-  }
+// Write the Crane class from scratch (Container, Yard and Ship are above):
+//   new Crane()                crane.moves counts the containers it has moved (0 at first)
+//   unload(ship, yard, code)   moves one container off the ship into the yard and counts it
+//   load(ship, yard, code)     moves one container from the yard onto the ship and counts it
+//   If a move can't happen, throw an Error and leave the ship and the yard as they were:
+//   check everything first, then move.
+//
+// Need the shape of a class? The syntax box in the description shows it, and the
+// glossary has a "Classes and objects" section.
 
-  unload(ship, yard, code) {
-    // Move one container off the ship into the yard, and count the move.
-    // If the move can't happen, throw an Error and leave the ship and the yard as they were.
-  }
 
-  load(ship, yard, code) {
-    // Move one container from the yard onto the ship, and count the move.
-    // Same rule: a refused move changes nothing.
-  }
-}

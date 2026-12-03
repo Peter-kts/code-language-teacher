@@ -491,7 +491,8 @@ export function runTests(source: string, name: string, cases: RunCase[], io?: No
   const given = names.length > 1 ? names.map((n) => (fn as Record<string, unknown> | undefined)?.[n]) : [fn]
   const missing = names.find((_, i) => typeof given[i] !== 'function')
   return cases.map((c) => {
-    if (missing !== undefined) return { passed: false, got: null, error: `define a ${names.length > 1 ? 'class' : 'function'} named ${missing}` }
+    // Classes are named with a capital letter (Dog), functions without (twoSum).
+    if (missing !== undefined) return { passed: false, got: null, error: `define a ${names.length > 1 || /^[A-Z]/.test(missing) ? 'class' : 'function'} named ${missing}` }
     const counted = () => (c.maxSteps !== undefined ? { steps: guard.steps } : {})
     try {
       const args = c.run ? [] : callArgs(c.args, io)

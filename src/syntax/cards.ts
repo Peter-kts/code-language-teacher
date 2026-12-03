@@ -9,7 +9,7 @@ import { JS_CARDS } from './jsCards'
 // Within a level, entries are listed in the order they're meant to be learned.
 
 /** What kind of thing a term is, like a textbook's table of contents. */
-export type Topic = 'basics' | 'collections' | 'helpers' | 'control' | 'functions' | 'errors' | 'patterns' | 'speed'
+export type Topic = 'basics' | 'collections' | 'helpers' | 'control' | 'functions' | 'objects' | 'errors' | 'patterns' | 'speed'
 
 /** Where a term sits on the learning path, from first steps (1) to going further (4). */
 export type Level = 1 | 2 | 3 | 4
@@ -34,7 +34,8 @@ export const TOPICS: { id: Topic; label: string }[] = [
   { id: 'control', label: 'Control flow' },
   { id: 'collections', label: 'Collections' },
   { id: 'helpers', label: 'Built-in helpers' },
-  { id: 'functions', label: 'Functions and classes' },
+  { id: 'functions', label: 'Functions' },
+  { id: 'objects', label: 'Classes and objects' },
   { id: 'patterns', label: 'Patterns' },
   { id: 'speed', label: 'Speed (Big-O)' },
   { id: 'errors', label: 'Errors and gotchas' },
@@ -802,17 +803,6 @@ export const PYTHON_CARDS: SyntaxCard[] = [
     code: 'from itertools import accumulate, chain, combinations\npairs = list(combinations("abc", 2))\ntotals = list(accumulate([1, 2, 3]))   # [1, 3, 6]\njoined = list(chain([1], [2, 3]))\n',
   },
   {
-    id: 'dunder-methods',
-    title: 'Dunder methods',
-    topic: 'functions',
-    level: 4,
-    questions: ['organize'],
-    keywords: ['dunder', 'magic', '__repr__', '__eq__', '__add__', '__len__', '__lt__', 'operator', 'overload', 'special'],
-    explanation:
-      'Methods named with double underscores ("dunder") let your class work with Python\'s own syntax: __repr__ for how it prints, __eq__ for ==, __add__ for +, __len__ for len(), __lt__ for < and sorting.',
-    code: 'class Money:\n    def __init__(self, cents):\n        self.cents = cents\n    def __add__(self, other):\n        return Money(self.cents + other.cents)\n    def __repr__(self):\n        return f"Money({self.cents})"\n\ntotal = Money(150) + Money(75)\n',
-  },
-  {
     id: 'counter',
     title: 'collections.Counter',
     topic: 'helpers',
@@ -853,9 +843,64 @@ export const PYTHON_CARDS: SyntaxCard[] = [
     code: 'import heapq\nh = [5, 1, 8, 3]\nheapq.heapify(h)\nsmallest = heapq.heappop(h)\ntwo_largest = heapq.nlargest(2, [5, 1, 8, 3])\n',
   },
   {
+    id: "class-syntax",
+    title: "Class syntax at a glance",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['class', 'syntax', 'template', 'skeleton', 'shape', 'write', 'define', 'blueprint', 'how'],
+    explanation:
+      "The whole shape of a class in one place. class Name: starts it. def __init__(self, ...) runs when you make an object and saves its data on self. Every other def inside is a method, and every method takes self first. Make an object by calling the class like a function, Name(...), with no new.",
+    code: "class Dog:                          # class Name: (capital letter by habit)\n    species = \"dog\"                 # class data: shared by every Dog\n\n    def __init__(self, name, age=1):    # runs on Dog(\"Rex\"); self is the new dog\n        self.name = name            # object data: each dog has its own\n        self.age = age\n\n    def birthday(self):             # a method: always takes self first\n        self.age += 1               # change this dog's data\n        return self.age             # and hand something back\n\n    def describe(self):\n        return f\"{self.name} is {self.age}\"   # read data through self\n\n\nrex = Dog(\"Rex\")                    # make an object (an instance)\nrex.birthday()                      # call a method: Python passes rex as self\ntext = rex.describe()               # \"Rex is 2\"\n",
+  },
+  {
+    id: "instances",
+    title: "Objects (instances)",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['object', 'instance', 'make', 'create', 'new', 'dot', 'attribute', 'separate', 'each'],
+    explanation:
+      "An object, also called an instance, is one thing made from a class: Dog is the blueprint, rex and fido are two dogs. Each object keeps its own data, so changing one leaves the other alone. Use a dot to reach an object's data (rex.name) or call its methods (rex.speak()).",
+    code: "class Dog:\n    def __init__(self, name):\n        self.name = name\n        self.tricks = []\n\n\nrex = Dog(\"Rex\")                    # one object\nfido = Dog(\"Fido\")                  # another, with its own data\nrex.tricks.append(\"sit\")            # change rex only\nprint(rex.tricks, fido.tricks)      # ['sit'] []\nprint(rex is fido)                  # False: two different objects\nsame = rex                          # a second name for the SAME object, not a copy\nsame.name = \"Rexy\"                  # rex.name is now \"Rexy\" too\n",
+  },
+  {
+    id: "attributes",
+    title: "Attributes: an object's data",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['attribute', 'field', 'property', 'data', 'self', 'dot', 'state', 'value', 'getattr'],
+    explanation:
+      "An attribute is a value stored on an object, like rex.name. Set them in __init__ with self.name = ... so every object starts with the same set. Read or change one with a dot. Asking for one that was never set raises an AttributeError.",
+    code: "class Car:\n    def __init__(self, plate):\n        self.plate = plate          # set every attribute in __init__\n        self.miles = 0\n\n\ncar = Car(\"AB-123\")\ncar.miles += 10                     # change one\nprint(car.plate, car.miles)         # read them: AB-123 10\nprint(vars(car))                    # all of them: {'plate': 'AB-123', 'miles': 10}\n# car.colour                        # AttributeError: it was never set\n",
+  },
+  {
+    id: "methods",
+    title: "Methods and self",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['method', 'self', 'def', 'call', 'dot', 'behavior', 'function', 'inside', 'class'],
+    explanation:
+      "A method is a function written inside a class. Its first parameter, self, is the object you called it on: rex.speak() runs speak with self = rex. Methods read and change the object through self, and can call each other with self.other_method().",
+    code: "class Light:\n    def __init__(self):\n        self.on = False\n\n    def toggle(self):               # self is the light you called it on\n        self.on = not self.on\n        return self.status()        # one method calling another\n\n    def status(self):\n        return \"on\" if self.on else \"off\"\n\n\nhall = Light()\nhall.toggle()                       # \"on\": Python runs Light.toggle(hall)\n",
+  },
+  {
+    id: "functions-vs-methods",
+    title: "Functions vs methods",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['function', 'method', 'difference', 'def', 'self', 'standalone', 'inside', 'vs'],
+    explanation:
+      "Both are written with def. A function stands on its own and works only with what you pass it: area(3, 4). A method lives inside a class and also gets the object it was called on, as self: rect.area(). Use a method when the work is about one object's own data.",
+    code: "def area(width, height):            # a function: everything comes in as arguments\n    return width * height\n\n\nclass Rect:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):                 # a method: the data is already on self\n        return self.width * self.height\n\n\na = area(3, 4)                      # call a function by its name\nb = Rect(3, 4).area()               # call a method on an object, with a dot\n",
+  },
+  {
     id: 'classes',
     title: 'Classes',
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['organize', 'remember'],
     keywords: ['class', 'object', 'init', 'self', 'node', 'linked', 'tree', 'attribute'],
@@ -1030,7 +1075,7 @@ export const PYTHON_CARDS: SyntaxCard[] = [
   {
     id: "constructor",
     title: "__init__ and self",
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['organize', 'remember'],
     keywords: ['init', '__init__', 'self', 'constructor', 'attribute', 'object', 'instance', 'setup'],
@@ -1041,7 +1086,7 @@ export const PYTHON_CARDS: SyntaxCard[] = [
   {
     id: "instance-vs-class",
     title: "Instance vs class attributes",
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['remember', 'broke'],
     keywords: ['class', 'attribute', 'instance', 'shared', 'static', 'manifest', 'self', 'gotcha', 'counter'],
@@ -1052,7 +1097,7 @@ export const PYTHON_CARDS: SyntaxCard[] = [
   {
     id: "composition",
     title: "Composition (\"has a\")",
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['organize'],
     keywords: ['composition', 'has', 'contains', 'holds', 'object', 'inside', 'design', 'part'],
@@ -1063,7 +1108,7 @@ export const PYTHON_CARDS: SyntaxCard[] = [
   {
     id: "inheritance",
     title: "Inheritance and polymorphism (\"is a\")",
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['organize'],
     keywords: ['inheritance', 'subclass', 'super', 'parent', 'child', 'polymorphism', 'override', 'is', 'extends'],
@@ -1074,13 +1119,24 @@ export const PYTHON_CARDS: SyntaxCard[] = [
   {
     id: "encapsulation",
     title: "Encapsulation",
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['organize', 'decide'],
     keywords: ['encapsulation', 'private', 'hide', 'rules', 'underscore', 'method', 'state', 'invariant'],
     explanation:
       "Keep an object's data and the rules about it together, and change the data only through its methods. Then every change is checked in one place. A leading underscore (self._balance, def _helper) tells other code \"this is internal, don't touch it\".",
     code: "class Account:\n    def __init__(self):\n        self._balance = 0\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"must be more than 0\")\n        self._balance += amount\n\n    def balance(self):\n        return self._balance\n",
+  },
+  {
+    id: 'dunder-methods',
+    title: 'Dunder methods',
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['dunder', 'magic', '__repr__', '__eq__', '__add__', '__len__', '__lt__', 'operator', 'overload', 'special'],
+    explanation:
+      'Methods named with double underscores ("dunder") let your class work with Python\'s own syntax: __repr__ for how it prints, __eq__ for ==, __add__ for +, __len__ for len(), __lt__ for < and sorting.',
+    code: 'class Money:\n    def __init__(self, cents):\n        self.cents = cents\n    def __add__(self, other):\n        return Money(self.cents + other.cents)\n    def __repr__(self):\n        return f"Money({self.cents})"\n\ntotal = Money(150) + Money(75)\n',
   },
   {
     id: "raise-errors",
@@ -1114,6 +1170,50 @@ export const PYTHON_CARDS: SyntaxCard[] = [
     explanation:
       "Give each class one job: a Yard stores containers, a Ship tracks its cargo, a Crane moves one container, a Port coordinates them. Small classes with one job are easier to explain, test and change. When a class keeps growing, look for a noun inside it that wants to be its own class.",
     code: "class Yard:      # stores containers\n    pass\n\nclass Crane:     # moves one container between a ship and the yard\n    pass\n\nclass Port:      # coordinates: ships arrive, get worked, depart\n    def __init__(self):\n        self.yard = Yard()\n        self.crane = Crane()\n",
+  },
+  {
+    id: "super",
+    title: "super(): the parent's version",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['super', 'parent', 'inherit', 'inheritance', 'extend', 'override', 'init', 'child', 'base'],
+    explanation:
+      "In a child class, super() reaches the parent class. super().__init__(...) lets the parent set up its part before the child adds its own. super().method() runs the parent's version of a method you have overridden, so you can add to it instead of copying it.",
+    code: "class Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def describe(self):\n        return f\"{self.name} the animal\"\n\n\nclass Dog(Animal):                  # Dog inherits from Animal\n    def __init__(self, name, breed):\n        super().__init__(name)      # Animal sets self.name\n        self.breed = breed          # then Dog adds its own data\n\n    def describe(self):             # override...\n        return super().describe() + f\", a {self.breed}\"   # ...and build on the parent's\n\n\ntext = Dog(\"Rex\", \"collie\").describe()   # \"Rex the animal, a collie\"\n",
+  },
+  {
+    id: "class-methods",
+    title: "Class methods and static methods",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['classmethod', 'staticmethod', 'decorator', 'cls', 'factory', 'class', 'method', 'static', 'alternative', 'constructor'],
+    explanation:
+      "@classmethod gets the class itself as cls instead of an object, which makes it handy for another way to build objects (Point.origin()). @staticmethod gets neither: it is a plain function kept inside the class because it belongs with it.",
+    code: "class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    @classmethod\n    def origin(cls):                # cls is Point (or a subclass)\n        return cls(0, 0)\n\n    @staticmethod\n    def distance(a, b):             # no self, no cls: just a helper\n        return abs(a.x - b.x) + abs(a.y - b.y)\n\n\nstart = Point.origin()              # called on the class\nsteps = Point.distance(start, Point(3, 4))   # 7\n",
+  },
+  {
+    id: "properties",
+    title: "Properties: computed attributes",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['property', 'getter', 'setter', 'decorator', 'computed', 'attribute', 'read', 'only', 'validate'],
+    explanation:
+      "@property lets a method be read like an attribute, without brackets: rect.area instead of rect.area(). Use it for values worked out from other data. Add a @name.setter to check a value before it is saved.",
+    code: "class Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius\n\n    @property\n    def fahrenheit(self):           # read it like data: t.fahrenheit\n        return self.celsius * 9 / 5 + 32\n\n    @fahrenheit.setter\n    def fahrenheit(self, value):    # runs on t.fahrenheit = ...\n        self.celsius = (value - 32) * 5 / 9\n\n\nt = Temperature(100)\nhot = t.fahrenheit                  # 212.0, no brackets\nt.fahrenheit = 32                   # t.celsius is now 0.0\n",
+  },
+  {
+    id: "isinstance",
+    title: "Checking an object's class",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['isinstance', 'type', 'class', 'check', 'kind', 'subclass', 'instance', 'issubclass'],
+    explanation:
+      "isinstance(x, Dog) is True when x is a Dog or a kind of Dog (a subclass). It is how __eq__ checks it is comparing like with like. type(x) gives the exact class, and type(x).__name__ its name as text.",
+    code: "class Animal:\n    pass\n\n\nclass Dog(Animal):\n    pass\n\n\nrex = Dog()\na = isinstance(rex, Dog)            # True\nb = isinstance(rex, Animal)         # True: a Dog is an Animal\nc = isinstance(5, Dog)              # False\nname = type(rex).__name__           # \"Dog\"\n",
   },
 ]
 

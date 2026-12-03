@@ -8,7 +8,6 @@
 # cancel(booking_id) -> frees the room. Raise a KeyError for an unknown id.
 # free_rooms(day) -> the rooms nobody is staying in that night, smallest first.
 # bookings_for(guest) -> the rooms booked by that guest, in the order they booked.
-
-
-class Hotel:
-    pass
+#
+# Write the Hotel class from scratch. Need the shape of a class? The syntax box in the
+# description shows it, and the glossary has a "Classes and objects" section.

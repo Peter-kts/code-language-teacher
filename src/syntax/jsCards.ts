@@ -822,9 +822,64 @@ export const JS_CARDS: SyntaxCard[] = [
     code: 'const queue = [1, 2]\nqueue.push(3)\nconst first = queue.shift()   // 1\nconst big = [1, 2, 3]\nlet head = 0\nconst next = big[head++]      // 1, nothing moved\n',
   },
   {
+    id: "class-syntax",
+    title: "Class syntax at a glance",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['class', 'syntax', 'template', 'skeleton', 'shape', 'write', 'define', 'blueprint', 'how'],
+    explanation:
+      "The whole shape of a class in one place. class Name { starts it. constructor(...) runs when you make an object with new and saves its data on this. Every other name() { } inside is a method, written without the function keyword and with no commas between them. Make an object with new Name(...).",
+    code: "class Dog {                         // class Name { (capital letter by habit)\n  static species = \"dog\"            // class data: shared, read as Dog.species\n\n  constructor(name, age = 1) {      // runs on new Dog(\"Rex\"); this is the new dog\n    this.name = name                // object data: each dog has its own\n    this.age = age\n  }\n\n  birthday() {                      // a method: no \"function\", no commas between methods\n    this.age += 1                   // change this dog's data\n    return this.age                 // and hand something back\n  }\n\n  describe() {\n    return `${this.name} is ${this.age}`   // read data through this\n  }\n}\n\nconst rex = new Dog(\"Rex\")          // make an object (an instance) with new\nrex.birthday()                      // call a method: this is rex\nconst text = rex.describe()         // \"Rex is 2\"\n",
+  },
+  {
+    id: "instances",
+    title: "Objects (instances)",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['object', 'instance', 'make', 'create', 'new', 'dot', 'property', 'separate', 'each'],
+    explanation:
+      "An object, also called an instance, is one thing made from a class: Dog is the blueprint, rex and fido are two dogs. Each object keeps its own data, so changing one leaves the other alone. Use a dot to reach an object's data (rex.name) or call its methods (rex.speak()).",
+    code: "class Dog {\n  constructor(name) {\n    this.name = name\n    this.tricks = []\n  }\n}\n\nconst rex = new Dog(\"Rex\")          // one object\nconst fido = new Dog(\"Fido\")        // another, with its own data\nrex.tricks.push(\"sit\")              // change rex only\nconsole.log(rex.tricks, fido.tricks)   // [\"sit\"] []\nconsole.log(rex === fido)           // false: two different objects\nconst same = rex                    // a second name for the SAME object, not a copy\nsame.name = \"Rexy\"                  // rex.name is now \"Rexy\" too\n",
+  },
+  {
+    id: "attributes",
+    title: "Fields: an object's data",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['field', 'property', 'attribute', 'data', 'this', 'dot', 'state', 'value', 'undefined'],
+    explanation:
+      "A field (or property) is a value stored on an object, like rex.name. Set them in the constructor with this.name = ..., or list them at the top of the class body (miles = 0). Read or change one with a dot. Asking for one that was never set gives undefined, not an error.",
+    code: "class Car {\n  miles = 0                         // a class field: every car starts with its own miles = 0\n\n  constructor(plate) {\n    this.plate = plate              // or set it in the constructor\n  }\n}\n\nconst car = new Car(\"AB-123\")\ncar.miles += 10                     // change one\nconsole.log(car.plate, car.miles)   // read them: AB-123 10\nconsole.log(Object.keys(car))       // all of them: [\"miles\", \"plate\"]\nconst colour = car.colour           // undefined: it was never set\n",
+  },
+  {
+    id: "methods",
+    title: "Methods and this",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['method', 'this', 'call', 'dot', 'behavior', 'function', 'inside', 'class'],
+    explanation:
+      "A method is a function written inside a class. Inside it, this is the object you called it on: hall.toggle() runs toggle with this = hall. Methods read and change the object through this, and call each other with this.otherMethod().",
+    code: "class Light {\n  constructor() {\n    this.on = false\n  }\n\n  toggle() {                        // this is the light you called it on\n    this.on = !this.on\n    return this.status()            // one method calling another\n  }\n\n  status() {\n    return this.on ? \"on\" : \"off\"\n  }\n}\n\nconst hall = new Light()\nhall.toggle()                       // \"on\"\n",
+  },
+  {
+    id: "functions-vs-methods",
+    title: "Functions vs methods",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['function', 'method', 'difference', 'this', 'standalone', 'inside', 'vs'],
+    explanation:
+      "A function stands on its own and works only with what you pass it: area(3, 4). A method lives inside a class and also gets the object it was called on, as this: rect.area(). Inside a class you leave out the function keyword. Use a method when the work is about one object's own data.",
+    code: "function area(width, height) {      // a function: everything comes in as arguments\n  return width * height\n}\n\nclass Rect {\n  constructor(width, height) {\n    this.width = width\n    this.height = height\n  }\n\n  area() {                          // a method: the data is already on this\n    return this.width * this.height\n  }\n}\n\nconst a = area(3, 4)                // call a function by its name\nconst b = new Rect(3, 4).area()     // call a method on an object, with a dot\n",
+  },
+  {
     id: 'classes',
     title: 'Classes',
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['organize', 'remember'],
     keywords: ['class', 'object', 'constructor', 'this', 'new', 'node', 'linked', 'tree', 'method'],
@@ -989,7 +1044,7 @@ export const JS_CARDS: SyntaxCard[] = [
   {
     id: "constructor",
     title: "constructor and this",
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['organize', 'remember'],
     keywords: ['constructor', 'this', 'new', 'class', 'field', 'object', 'instance', 'setup'],
@@ -1000,7 +1055,7 @@ export const JS_CARDS: SyntaxCard[] = [
   {
     id: "instance-vs-class",
     title: "Instance vs static fields",
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['remember', 'broke'],
     keywords: ['static', 'class', 'field', 'instance', 'shared', 'manifest', 'this', 'counter'],
@@ -1011,7 +1066,7 @@ export const JS_CARDS: SyntaxCard[] = [
   {
     id: "composition",
     title: "Composition (\"has a\")",
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['organize'],
     keywords: ['composition', 'has', 'contains', 'holds', 'object', 'inside', 'design', 'part'],
@@ -1022,7 +1077,7 @@ export const JS_CARDS: SyntaxCard[] = [
   {
     id: "inheritance",
     title: "Inheritance and polymorphism (\"is a\")",
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['organize'],
     keywords: ['inheritance', 'extends', 'super', 'parent', 'child', 'polymorphism', 'override', 'subclass'],
@@ -1033,7 +1088,7 @@ export const JS_CARDS: SyntaxCard[] = [
   {
     id: "encapsulation",
     title: "Encapsulation",
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['organize', 'decide'],
     keywords: ['encapsulation', 'private', 'hide', 'rules', '#', 'method', 'state', 'invariant'],
@@ -1055,7 +1110,7 @@ export const JS_CARDS: SyntaxCard[] = [
   {
     id: "to-string",
     title: "toString and equals",
-    topic: 'functions',
+    topic: 'objects',
     level: 4,
     questions: ['organize', 'text'],
     keywords: ['tostring', 'string', 'print', 'equals', 'compare', '===', 'identity', 'text'],
@@ -1084,5 +1139,49 @@ export const JS_CARDS: SyntaxCard[] = [
     explanation:
       "Give each class one job: a Yard stores containers, a Ship tracks its cargo, a Crane moves one container, a Port coordinates them. Small classes with one job are easier to explain, test and change. When a class keeps growing, look for a noun inside it that wants to be its own class.",
     code: "class Yard {}  // stores containers\nclass Crane {} // moves one container between a ship and the yard\n\nclass Port {   // coordinates: ships arrive, get worked, depart\n  constructor() {\n    this.yard = new Yard()\n    this.crane = new Crane()\n  }\n}\n",
+  },
+  {
+    id: "super",
+    title: "super: the parent's version",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['super', 'parent', 'inherit', 'inheritance', 'extends', 'override', 'constructor', 'child', 'base'],
+    explanation:
+      "In a class that extends another, super reaches the parent. super(...) in the constructor runs the parent's constructor, and must come before you use this. super.method() runs the parent's version of a method you have overridden, so you can add to it instead of copying it.",
+    code: "class Animal {\n  constructor(name) {\n    this.name = name\n  }\n\n  describe() {\n    return `${this.name} the animal`\n  }\n}\n\nclass Dog extends Animal {          // Dog inherits from Animal\n  constructor(name, breed) {\n    super(name)                     // Animal sets this.name (call it before using this)\n    this.breed = breed              // then Dog adds its own data\n  }\n\n  describe() {                      // override...\n    return super.describe() + `, a ${this.breed}`   // ...and build on the parent's\n  }\n}\n\nconst text = new Dog(\"Rex\", \"collie\").describe()   // \"Rex the animal, a collie\"\n",
+  },
+  {
+    id: "class-methods",
+    title: "Static methods and fields",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['static', 'class', 'method', 'field', 'factory', 'helper', 'shared'],
+    explanation:
+      "static puts a method or field on the class itself instead of on each object: Point.origin(), not p.origin(). Use it for another way to build objects, or a helper that belongs with the class. Inside a static method, this is the class.",
+    code: "class Point {\n  static made = 0                   // one number on the class: Point.made\n\n  constructor(x, y) {\n    this.x = x\n    this.y = y\n    Point.made += 1\n  }\n\n  static origin() {                 // called on the class: Point.origin()\n    return new Point(0, 0)\n  }\n\n  static distance(a, b) {           // a helper that belongs with Point\n    return Math.abs(a.x - b.x) + Math.abs(a.y - b.y)\n  }\n}\n\nconst start = Point.origin()\nconst steps = Point.distance(start, new Point(3, 4))   // 7\n",
+  },
+  {
+    id: "properties",
+    title: "Getters and setters (get / set)",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['get', 'set', 'getter', 'setter', 'property', 'computed', 'read', 'only', 'validate'],
+    explanation:
+      "get name() lets a method be read like a field, without brackets: t.fahrenheit instead of t.fahrenheit(). Use it for values worked out from other data. A matching set name(value) runs when you assign to it, so you can check or convert the value.",
+    code: "class Temperature {\n  constructor(celsius) {\n    this.celsius = celsius\n  }\n\n  get fahrenheit() {                // read it like data: t.fahrenheit\n    return this.celsius * 9 / 5 + 32\n  }\n\n  set fahrenheit(value) {           // runs on t.fahrenheit = ...\n    this.celsius = (value - 32) * 5 / 9\n  }\n}\n\nconst t = new Temperature(100)\nconst hot = t.fahrenheit            // 212, no brackets\nt.fahrenheit = 32                   // t.celsius is now 0\n",
+  },
+  {
+    id: "isinstance",
+    title: "Checking an object's class (instanceof)",
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['instanceof', 'class', 'check', 'kind', 'subclass', 'instance', 'constructor', 'name', 'typeof'],
+    explanation:
+      "x instanceof Dog is true when x was made by Dog or by a class that extends it. It is how an equals method checks it is comparing like with like. x.constructor.name gives the class's name as text. (typeof only says \"object\" for any object.)",
+    code: "class Animal {}\nclass Dog extends Animal {}\n\nconst rex = new Dog()\nconst a = rex instanceof Dog        // true\nconst b = rex instanceof Animal     // true: a Dog is an Animal\nconst c = 5 instanceof Dog          // false\nconst name = rex.constructor.name   // \"Dog\"\nconst kind = typeof rex             // \"object\": not much help\n",
   },
 ]

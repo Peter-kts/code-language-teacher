@@ -1,24 +1,21 @@
-class Counter:
-    def __init__(self):
-        # Every counter starts at 0: give self a count.
-        pass
-
-    def increment(self):
-        # Add 1 to this counter's count and return the new count.
-        pass
-
-    def add(self, n):
-        # Add n to the count and return the new count.
-        pass
-
-    def reset(self):
-        # Put the count back to 0.
-        pass
+# Methods That Change the Object. Write it from scratch.
+#
+# Write a class named Counter:
+#   Counter()       a new counter; its count starts at 0, as counter.count
+#   increment()     adds 1 to the count and returns the new count
+#   add(n)          adds n to the count and returns the new count
+#   reset()         puts the count back to 0
+#
+# Need the shape of a class? The syntax box in the description shows it, and the
+# glossary has a "Classes and objects" section.
 
 
-clicks = Counter()
-clicks.increment()
-clicks.increment()
-visits = Counter()
-visits.add(5)
-print(clicks.increment(), visits.add(1))
+
+
+# Try it: once Counter is written, select these lines and press Ctrl+/ to switch them on.
+# clicks = Counter()
+# clicks.increment()
+# clicks.increment()
+# visits = Counter()
+# visits.add(5)
+# print(clicks.increment(), visits.add(1))

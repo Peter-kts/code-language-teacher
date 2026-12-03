@@ -4,5 +4,6 @@
 //   null when nothing is waiting.
 // peek() -> the name nextTask would give, without taking it off. null when empty.
 // size() -> how many tasks are waiting.
-
-class TaskScheduler {}
+//
+// Write the TaskScheduler class from scratch. Need the shape of a class? The syntax box in the
+// description shows it, and the glossary has a "Classes and objects" section.

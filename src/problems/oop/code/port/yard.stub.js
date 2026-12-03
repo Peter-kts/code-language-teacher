@@ -1,27 +1,13 @@
-class Container {
-  constructor(code, weight) {
-    // Keep the code (like "C1") and the weight on the container.
-  }
-}
+// Write two classes from scratch:
+//   new Container(code, weight)   keeps container.code (like "C1") and container.weight
+//   new Yard()                    where containers wait on land, found by their code
+//     add(container)              stores it. Throw an Error if that code is already here.
+//     take(code)                  removes the container with that code and returns it.
+//                                 Throw an Error if it isn't here.
+//     has(code)                   true if a container with that code is here
+//     codes()                     the codes of every container here, A to Z
+//
+// Need the shape of a class? The syntax box in the description shows it, and the
+// glossary has a "Classes and objects" section.
 
-class Yard {
-  constructor() {
-    this.containers = new Map() // code -> Container
-  }
 
-  add(container) {
-    // Throw an Error if a container with that code is already here.
-  }
-
-  take(code) {
-    // Remove the container with that code and return it. Throw an Error if it isn't here.
-  }
-
-  has(code) {
-    // true if a container with that code is in the yard.
-  }
-
-  codes() {
-    // The codes of every container in the yard, in A to Z order.
-  }
-}

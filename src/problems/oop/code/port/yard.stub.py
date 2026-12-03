@@ -1,25 +1,14 @@
-class Container:
-    def __init__(self, code, weight):
-        # Keep the code (like "C1") and the weight on the container.
-        pass
+# Write two classes from scratch:
+#   Container(code, weight)   keeps container.code (like "C1") and container.weight
+#   Yard()                    where containers wait on land, found by their code
+#     add(container)          stores it. Raise a ValueError if that code is already here.
+#     take(code)              removes the container with that code and returns it.
+#                             Raise a KeyError if it isn't here.
+#     has(code)               True if a container with that code is here
+#     codes()                 the codes of every container here, A to Z
+#
+# Need the shape of a class? The syntax box in the description shows it, and the
+# glossary has a "Classes and objects" section.
 
 
-class Yard:
-    def __init__(self):
-        self.containers = {}  # code -> Container
 
-    def add(self, container):
-        # Raise a ValueError if a container with that code is already here.
-        pass
-
-    def take(self, code):
-        # Remove the container with that code and return it. Raise a KeyError if it isn't here.
-        pass
-
-    def has(self, code):
-        # True if a container with that code is in the yard.
-        pass
-
-    def codes(self):
-        # The codes of every container in the yard, in A to Z order.
-        pass

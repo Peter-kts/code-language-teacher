@@ -1,19 +1,18 @@
-class Container:
-    def __init__(self, code, weight):
-        self.code = code
-        self.weight = weight
-
-    def __repr__(self):
-        # How the container prints: Container(C1, 10t)
-        pass
-
-    def __eq__(self, other):
-        # Two containers are equal when they have the same code.
-        pass
+# Printing and Comparing Objects. Write it from scratch.
+#
+# Write a class named Container:
+#   Container(code, weight)   keeps container.code and container.weight
+#   __repr__()                how it prints: Container(C1, 10t)
+#   __eq__(other)             two containers are == when they have the same code
+#
+# Need the shape of a class? The syntax box in the description shows it, and the
+# glossary has a "Classes and objects" section.
 
 
-a = Container("C1", 10)
-b = Container("C1", 10)
-print(a.code, b.code)
-print(a == b, a is b)
-# Once __repr__ works, print(a) shows Container(C1, 10t)
+
+
+# Try it: once Container is written, select these lines and press Ctrl+/ to switch them on.
+# a = Container("C1", 10)
+# b = Container("C1", 10)
+# print(a)
+# print(a == b, a is b)
