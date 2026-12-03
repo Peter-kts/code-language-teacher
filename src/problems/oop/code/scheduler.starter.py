@@ -4,7 +4,6 @@
 #   None when nothing is waiting.
 # peek() -> the name next_task would give, without taking it off. None when empty.
 # size() -> how many tasks are waiting.
-
-
-class TaskScheduler:
-    pass
+#
+# Write the TaskScheduler class from scratch. Need the shape of a class? The syntax box in the
+# description shows it, and the glossary has a "Classes and objects" section.

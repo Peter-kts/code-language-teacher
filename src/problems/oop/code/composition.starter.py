@@ -1,30 +1,23 @@
-class Container:
-    def __init__(self, code, weight):
-        self.code = code
-        self.weight = weight
+# Objects Inside Objects. Write it from scratch.
+#
+# Write two classes:
+#   Container(code, weight)   keeps container.code (like "C1") and container.weight
+#   Truck(capacity)           keeps truck.capacity and truck.containers, a list of the
+#                             Container objects on board (empty at first)
+#     total_weight()          the weights of every container on board, added up
+#     load(container)         if it fits (the total stays within capacity), adds it and
+#                             returns True; otherwise changes nothing and returns False
+#     codes()                 the codes on board, in the order they were loaded
+#
+# Need the shape of a class? The syntax box in the description shows it, and the
+# glossary has a "Classes and objects" section.
 
 
-class Truck:
-    def __init__(self, capacity):
-        self.capacity = capacity
-        self.containers = []  # the Container objects on this truck
-
-    def total_weight(self):
-        # Add up the weight of every container on the truck.
-        pass
-
-    def load(self, container):
-        # If it fits (total weight stays within capacity), add it and return True.
-        # Otherwise leave the truck as it is and return False.
-        pass
-
-    def codes(self):
-        # The codes of the containers on board, in the order they were loaded.
-        pass
 
 
-truck = Truck(25)
-truck.load(Container("C1", 10))
-truck.load(Container("C2", 12))
-truck.load(Container("C3", 8))
-print(truck.codes(), truck.total_weight())
+# Try it: once both classes are written, select these lines and press Ctrl+/ to switch them on.
+# truck = Truck(25)
+# truck.load(Container("C1", 10))
+# truck.load(Container("C2", 12))
+# truck.load(Container("C3", 8))
+# print(truck.codes(), truck.total_weight())

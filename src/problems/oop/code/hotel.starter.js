@@ -8,5 +8,6 @@
 // cancel(bookingId) -> frees the room. Throw an Error for an unknown id.
 // freeRooms(day) -> the rooms nobody is staying in that night, smallest first.
 // bookingsFor(guest) -> the rooms booked by that guest, in the order they booked.
-
-class Hotel {}
+//
+// Write the Hotel class from scratch. Need the shape of a class? The syntax box in the
+// description shows it, and the glossary has a "Classes and objects" section.

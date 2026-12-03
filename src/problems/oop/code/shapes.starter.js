@@ -1,37 +1,22 @@
-class Shape {
-  constructor(name) {
-    this.name = name
-  }
+// Shapes: Inheritance. Write it from scratch.
+//
+// Write four classes:
+//   new Shape(name)              keeps shape.name
+//     area()                     a plain Shape has no area: throw an Error
+//     describe()                 "<name> with area <area rounded to 2 places>", using this.area()
+//                                (Math.round(x * 100) / 100 rounds to 2 places)
+//   new Circle(radius)           extends Shape, named "circle"; keeps circle.radius;
+//                                area is Math.PI x radius squared
+//   new Rectangle(width, height) extends Shape, named "rectangle"; keeps width and height;
+//                                area is width x height
+//   new Square(side)             extends Rectangle with both sides equal, named "square"
+//
+// Need the shape of a class? The syntax box in the description shows it, and the
+// glossary has a "Classes and objects" section.
 
-  area() {
-    // Each kind of shape works out its own area, so the plain Shape can't.
-    throw new Error("each shape gives its own area")
-  }
 
-  describe() {
-    // Works for every shape: it calls this.area(), whichever class this is.
-    return `${this.name} with area ${Math.round(this.area() * 100) / 100}`
-  }
-}
 
-class Circle extends Shape {
-  constructor(radius) {
-    super("circle")
-    this.radius = radius
-  }
-
-  // Give Circle its own area(): pi times radius squared (Math.PI).
-}
-
-class Rectangle extends Shape {
-  // Set it up with a width and a height, named "rectangle", and give it an area().
-}
-
-class Square extends Rectangle {
-  // A square is a rectangle with equal sides: new Square(3) is a 3 by 3 rectangle named "square".
-}
-
-const circle = new Circle(1)
-console.log(circle.name, circle.radius)
-// Once each shape has its area, try:
-// for (const s of [new Circle(1), new Rectangle(3, 4), new Square(2)]) console.log(s.describe())
+// Try it: once all four classes are written, select these lines and press Ctrl+/ to switch them on.
+// for (const s of [new Circle(1), new Rectangle(3, 4), new Square(2)]) {
+//   console.log(s.describe())
+// }

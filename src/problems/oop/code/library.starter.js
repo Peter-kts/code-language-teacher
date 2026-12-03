@@ -1,33 +1,22 @@
-class Book {
-  constructor(title, author) {
-    this.title = title
-    this.author = author
-    this.checkedOut = false
-  }
-}
+// Library Checkout. Write it from scratch.
+//
+// Write two classes:
+//   new Book(title, author)   keeps book.title, book.author and book.checkedOut (false at first)
+//   new Library()             holds the books
+//     add(book)               puts a Book in the library
+//     checkout(title)         lends it out. Throw an Error if there's no such book,
+//                             or if it's already out.
+//     returnBook(title)       brings it back. Throw an Error if it isn't out.
+//     available()             the titles that are in and not checked out, A to Z
+//
+// Need the shape of a class? The syntax box in the description shows it, and the
+// glossary has a "Classes and objects" section.
 
-class Library {
-  constructor() {
-    this.books = new Map() // title -> Book
-  }
 
-  add(book) {}
 
-  checkout(title) {
-    // Throw an Error if there's no such book, or if it's already out.
-  }
-
-  returnBook(title) {
-    // Throw an Error if it isn't checked out.
-  }
-
-  available() {
-    // Titles that are in the library and not checked out, in A to Z order.
-  }
-}
-
-const library = new Library()
-library.add(new Book("Dune", "Frank Herbert"))
-library.add(new Book("Emma", "Jane Austen"))
-library.checkout("Dune")
-console.log(library.available())
+// Try it: once both classes are written, select these lines and press Ctrl+/ to switch them on.
+// const library = new Library()
+// library.add(new Book("Dune", "Frank Herbert"))
+// library.add(new Book("Emma", "Jane Austen"))
+// library.checkout("Dune")
+// console.log(library.available())

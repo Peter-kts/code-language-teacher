@@ -1,5 +1,6 @@
 import type { Language } from '../../types'
 import type { ConceptGroup, Difficulty, Problem, TestCase, Text } from '../problems'
+import { OOP_SYNTAX } from './syntax'
 
 // The object-oriented track: from a first class up to a design interview question (a port
 // that loads and unloads container ships). Unlike the concept tracks, every problem exists in
@@ -49,7 +50,7 @@ type OopInput = Omit<Problem, 'track' | 'starters' | 'answer' | 'concepts' | 'fu
 
 const make = (group: ConceptGroup, difficulty: Difficulty) => (p: OopInput): Problem => {
   const { classes, ...rest } = p
-  return { ...rest, group, difficulty, track: 'oop', functionName: classes, kind: p.kind ?? 'build' }
+  return { ...rest, group, difficulty, track: 'oop', functionName: classes, kind: p.kind ?? 'build', syntax: OOP_SYNTAX[p.id] }
 }
 const warmup = make('oop-warmup', 'Warm-up')
 const easy = make('oop-easy', 'Easy')
@@ -65,13 +66,25 @@ type Piece = 'container' | 'yard' | 'ship' | 'crane' | 'port'
 const ext = { python: 'py', javascript: 'js' } as const
 /** Blank lines between classes: two in Python (its style guide), one in JavaScript. */
 const gap = { python: '\n\n\n', javascript: '\n\n' } as const
-/** The worked pieces (given), then `stub` to write (if any), then the step's example lines. */
-const portCode = (language: Language, given: Piece[], stub: string | null, example: string) =>
-  [...given.map((p) => file(`port/${p}.${ext[language]}`)), ...(stub ? [file(`port/${stub}.stub.${ext[language]}`)] : [])]
-    .map((s) => s.trimEnd())
-    .join(gap[language]) +
-  '\n' +
-  file(`port/${example}.example.${ext[language]}`)
+const mark = { python: '#', javascript: '//' } as const
+/** Lines switched off as comments, for the learner to switch back on (Ctrl+/) once their class exists. */
+const commentOut = (code: string, language: Language) =>
+  code
+    .trim()
+    .split('\n')
+    .map((line) => (line.trim() ? `${mark[language]} ${line}` : mark[language]))
+    .join('\n')
+/**
+ * The worked pieces (given), then the step's example lines. A starter also has `stub`: comments
+ * saying what to write from scratch, with the example lines switched off until it's written.
+ */
+const portCode = (language: Language, given: Piece[], stub: string | null, example: string) => {
+  const pieces = given.map((p) => file(`port/${p}.${ext[language]}`).trimEnd())
+  const lines = file(`port/${example}.example.${ext[language]}`)
+  if (!stub) return pieces.join(gap[language]) + '\n' + lines
+  const tryIt = `${mark[language]} Try it: once your class is written, select these lines and press Ctrl+/ to switch them on.`
+  return [...pieces, file(`port/${stub}.stub.${ext[language]}`).trimEnd()].join(gap[language]) + gap[language] + '\n' + tryIt + '\n' + commentOut(lines, language) + '\n'
+}
 const portStep = (given: Piece[], stub: string, example: string): Record<Language, string> => ({
   python: portCode('python', given, stub, example),
   javascript: portCode('javascript', given, stub, example),
@@ -174,7 +187,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-first-class',
     title: 'Your First Class',
     classes: 'Dog',
-    concepts: { python: ['classes', 'constructor'], javascript: ['classes', 'constructor'] },
+    concepts: { python: ['class-syntax', 'instances', 'constructor'], javascript: ['class-syntax', 'instances', 'constructor'] },
     statement: [
       'A class is a blueprint, and each object made from it is one thing built from that blueprint, with its own data. Dog is the blueprint; Rex and Fido are two dogs.',
       t(
@@ -214,7 +227,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-counter',
     title: 'Methods That Change the Object',
     classes: 'Counter',
-    concepts: { python: ['classes', 'constructor'], javascript: ['classes', 'constructor'] },
+    concepts: { python: ['methods', 'attributes', 'constructor'], javascript: ['methods', 'attributes', 'constructor'] },
     statement: [
       'Objects remember. A method can change the object it was called on, and the change is still there the next time you look. That remembered data is the object\'s state.',
       'Write Counter: count starts at 0. increment() adds 1 and returns the new count, add(n) adds n and returns the new count, and reset() puts it back to 0.',
@@ -406,7 +419,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-printing',
     title: 'Printing and Comparing Objects',
     classes: 'Container',
-    concepts: { python: ['dunder-methods', 'is-vs-equals'], javascript: ['to-string', 'references-vs-copies'] },
+    concepts: { python: ['dunder-methods', 'is-vs-equals', 'isinstance'], javascript: ['to-string', 'references-vs-copies', 'isinstance'] },
     statement: [
       t(
         'By default an object prints as something like <__main__.Container object at 0x10...>, and two containers with the same code are not ==, because == falls back to "is it the very same object?".',
@@ -626,7 +639,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-shapes',
     title: 'Shapes: Inheritance',
     classes: 'Shape,Circle,Rectangle,Square',
-    concepts: { python: ['inheritance', 'classes'], javascript: ['inheritance', 'classes'] },
+    concepts: { python: ['inheritance', 'super', 'classes'], javascript: ['inheritance', 'super', 'classes'] },
     statement: [
       'Inheritance: a class can be a special kind of another class. A Circle is a Shape, so it gets everything Shape has (like describe) and adds what makes it different (its own area). A Square is a Rectangle with equal sides.',
       t(
@@ -1127,7 +1140,10 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-port-full',
     title: 'The Port, From Scratch',
     classes: 'Container,Ship,Port',
-    concepts: { python: ['nouns-and-verbs', 'single-responsibility', 'instance-vs-class'], javascript: ['nouns-and-verbs', 'single-responsibility', 'instance-vs-class'] },
+    concepts: {
+      python: ['nouns-and-verbs', 'single-responsibility', 'instance-vs-class', 'class-syntax'],
+      javascript: ['nouns-and-verbs', 'single-responsibility', 'instance-vs-class', 'class-syntax'],
+    },
     statement: [
       'The interview question, as asked, from the blank starter. This time nothing is given: plan the classes, then build and test them. The comments say which names the tests use, the way an interviewer would agree them with you.',
       'Try it without looking back at steps 1 to 5. Talk through the nouns and verbs first, fix the shared manifest, check before you change, and keep each class to one job.',

@@ -9,5 +9,6 @@
 //   - then a coupon, if one was applied, takes its percent off the whole (round down again)
 // applyCoupon(percent): only one coupon per cart; a second one throws an Error.
 // lines() -> [name, qty] pairs, in the order the items were first added.
-
-class Cart {}
+//
+// Write the Cart class from scratch. Need the shape of a class? The syntax box in the
+// description shows it, and the glossary has a "Classes and objects" section.

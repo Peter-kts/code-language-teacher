@@ -7,5 +7,6 @@
 //   too low. When buy fails, nothing changes: the balance stays for another try.
 // cancel() -> gives back the whole balance and sets it to 0.
 // balance: the money put in so far.
-
-class VendingMachine {}
+//
+// Write the VendingMachine class from scratch. Need the shape of a class? The syntax box in the
+// description shows it, and the glossary has a "Classes and objects" section.

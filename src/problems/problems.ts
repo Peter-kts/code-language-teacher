@@ -176,6 +176,14 @@ export interface Problem {
    */
   answer?: Record<Language, string>
   design?: Text[]
+  /** A short example of the syntax the lesson needs (the object problems), shown under the statement. */
+  syntax?: SyntaxSnippet
+}
+
+/** A titled code example, like "Syntax for a Python class", in each language. */
+export interface SyntaxSnippet {
+  title: Text
+  code: Record<Language, string>
 }
 
 // The first set; the picker groups every problem by topic, easiest first.

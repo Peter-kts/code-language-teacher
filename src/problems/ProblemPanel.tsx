@@ -76,6 +76,24 @@ export function ProblemPanel({
       {problem.statement.map((para, i) => (
         <p key={i}>{say(para, language)}</p>
       ))}
+      {problem.track === 'oop' && problem.kind === 'build' && problem.functionName && (
+        <p className="needed-names">
+          <span className="muted">{problem.functionName.includes(',') ? 'Classes the tests look for' : 'Class the tests look for'}:</span>{' '}
+          {problem.functionName.split(',').map((name, i) => (
+            <span key={name}>
+              {i > 0 && ', '}
+              <code>{name.trim()}</code>
+            </span>
+          ))}
+          <span className="muted"> (spelled exactly like this)</span>
+        </p>
+      )}
+      {problem.syntax && (
+        <details className="syntax-snippet" open>
+          <summary>{say(problem.syntax.title, language)}</summary>
+          <pre className="worked-code">{problem.syntax.code[language]}</pre>
+        </details>
+      )}
       {problem.constraints && (
         <div className="constraints">
           <button

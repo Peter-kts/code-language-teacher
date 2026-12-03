@@ -1328,6 +1328,10 @@ button.ref-chip.ref-step:hover:not(:disabled) { color: var(--source); background
 .obj-seen { margin-left: 0; }
 .obj-more { font-size: 0.75rem; }
 .worked-answer { margin: 0.6rem 0; }
+.needed-names code { font-family: var(--font-mono); font-size: 0.85em; }
+.syntax-snippet { margin: 0.6rem 0; }
+.syntax-snippet > summary { cursor: pointer; font-size: 0.85rem; color: var(--muted); }
+.syntax-snippet > .worked-code { max-height: 26rem; }
 .worked-code {
   margin: 0.5rem 0 0; padding: 0.6rem 0.75rem; max-height: 22rem; overflow: auto;
   border: 1px solid var(--line); border-radius: 6px; background: rgb(var(--bg-rgb) / 0.55);

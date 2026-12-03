@@ -1078,7 +1078,8 @@ def run_tests(source, name, cases, max_seconds=2.0, node_io=None):
         missing = next((n for n in names if not callable(user_globals.get(n))), None)
         for case in cases:
             if missing is not None:
-                kind = "class" if len(names) > 1 else "function"
+                # Classes are named with a capital letter (Dog), functions without (two_sum).
+                kind = "class" if len(names) > 1 or missing[:1].isupper() else "function"
                 results.append({"passed": False, "got": None, "error": f"define a {kind} named {missing}"})
                 continue
             deadline = time.monotonic() + max_seconds
