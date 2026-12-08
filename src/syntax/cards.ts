@@ -2,9 +2,10 @@ import type { Language } from '../types'
 import type { SqlQuestion } from '../sql/cards'
 import type { SqlTopic } from '../sql/problems'
 import { JS_CARDS } from './jsCards'
+import { PHP_CARDS } from './phpCards'
 
 // The glossary: terms with a short explanation and an example to insert, one set per language
-// (the JavaScript set is in jsCards.ts).
+// (the JavaScript set is in jsCards.ts, the PHP set in phpCards.ts).
 // Each entry is tagged three ways, so the panel can group it by topic, by learning path or by question.
 // Within a level, entries are listed in the order they're meant to be learned.
 
@@ -1218,7 +1219,7 @@ export const PYTHON_CARDS: SyntaxCard[] = [
 ]
 
 /** Each language's glossary. */
-export const CARDS: Record<Language, SyntaxCard[]> = { python: PYTHON_CARDS, javascript: JS_CARDS }
+export const CARDS: Record<Language, SyntaxCard[]> = { python: PYTHON_CARDS, javascript: JS_CARDS, php: PHP_CARDS }
 
 /** The glossary entry with that id in a language's glossary. */
 export const cardFor = (language: Language, id: string) => CARDS[language].find((c) => c.id === id)

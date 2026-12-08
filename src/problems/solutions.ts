@@ -11,7 +11,7 @@ export type Solutions = Record<Subject, Record<string, SavedSolution>>
 
 export const SOLUTIONS_KEY = 'clt.solutions.v1'
 
-const empty = (): Solutions => ({ python: {}, javascript: {}, sql: {} })
+const empty = (): Solutions => ({ python: {}, javascript: {}, php: {}, sql: {} })
 
 /** The saved solutions, or none when there are none or storage is blocked. */
 export function loadSolutions(storage?: Pick<Storage, 'getItem'>): Solutions {

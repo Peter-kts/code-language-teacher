@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { BUILTIN_FUNCTIONS, BUILTIN_METHODS, builtinAt, nameAt } from './builtins'
 import { PYTHON_CARDS } from './cards'
 import { jsBuiltinAt, JS_FUNCTIONS, JS_METHODS, JS_STATICS } from './jsBuiltins'
+import { phpBuiltinAt, PHP_FUNCTIONS, PHP_METHODS } from './phpBuiltins'
+import { PHP_CARDS } from './phpCards'
 import { JS_CARDS } from './jsCards'
 
 const builtinNamed = (line: string, word: string) => builtinAt(line, line.indexOf(word) + 1)?.builtin.name ?? null
@@ -104,5 +106,40 @@ describe('JavaScript built-in hover', () => {
 
   it('finds names with $ for variable values', () => {
     expect(nameAt('$el.push(x)', 1, 'javascript')).toEqual({ name: '$el', start: 0, end: 3, afterDot: false })
+  })
+})
+
+const phpNamed = (line: string, word: string) => phpBuiltinAt(line, line.indexOf(word) + 1)?.builtin.name ?? null
+
+describe('PHP built-in hover', () => {
+  it('links only to PHP glossary entries that exist', () => {
+    const ids = new Set(PHP_CARDS.map((c) => c.id))
+    for (const b of [...PHP_FUNCTIONS, ...PHP_METHODS]) expect(ids, b.name).toContain(b.card)
+  })
+
+  it('finds called functions whatever their case, and classes made with new', () => {
+    expect(phpNamed('$n = count($nums);', 'count')).toBe('count')
+    expect(phpNamed('$n = COUNT($nums);', 'COUNT')).toBe('count')
+    expect(phpNamed('$q = new SplQueue();', 'SplQueue')).toBe('SplQueue')
+    expect(phpNamed('echo $total, "\\n";', 'echo')).toBe('echo')
+    expect(phpNamed('$label = "n: " . strlen($s);', 'strlen')).toBe('strlen')
+  })
+
+  it('leaves variables, plain names and the learner\'s own functions alone', () => {
+    expect(phpNamed('$count = 0;', 'count')).toBeNull()
+    expect(phpNamed('function count($a) {', 'count')).toBeNull()
+    expect(phpNamed('$x = MAX;', 'MAX')).toBeNull()
+  })
+
+  it('finds methods only after ->', () => {
+    expect(phpNamed('$node = $queue->dequeue();', 'dequeue')).toBe('dequeue')
+    expect(phpNamed('$v = $heap->extract();', 'extract')).toBe('extract')
+    expect(phpNamed('$x = $obj->count;', 'count')).toBeNull()
+  })
+
+  it('ignores strings and # comments, but not #[attributes]', () => {
+    expect(phpNamed('echo "count($a)";', 'count')).toBeNull()
+    expect(phpNamed('$x = 1; # count($a)', 'count')).toBeNull()
+    expect(phpNamed("$x = 'count($a)';", 'count')).toBeNull()
   })
 })

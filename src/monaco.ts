@@ -20,6 +20,7 @@ import 'monaco-editor/features/quickHelp/register'
 import 'monaco-editor/features/toggleTabFocusMode/register' // Ctrl+M: Tab moves focus out
 import 'monaco-editor/languages/definitions/python/register'
 import 'monaco-editor/languages/definitions/javascript/register'
+import 'monaco-editor/languages/definitions/php/register'
 import 'monaco-editor/languages/definitions/sql/register'
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker'
 import { loader } from '@monaco-editor/react'

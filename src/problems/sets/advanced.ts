@@ -67,6 +67,16 @@ const LIST_NODE_JS = `// class ListNode {
 // }
 `
 
+const LIST_NODE_PHP = `// class ListNode {
+//     public $val;
+//     public $next;
+//     function __construct($val = 0, $next = null) {
+//         $this->val = $val;
+//         $this->next = $next;
+//     }
+// }
+`
+
 // Speed inputs. Each is big enough that the slow answer from the first hint runs out of
 // steps, while the worked answer uses under half (reference.test.ts checks both languages).
 
@@ -180,14 +190,17 @@ export const ADVANCED: Problem[] = [
       {
         python: 'Simplest: sort the stones every turn and take the last two. Sorting each turn costs O(n log n), so the whole game is O(n² log n).',
         javascript: 'Simplest: sort the stones every turn and take the last two. Sorting each turn costs O(n log n), so the whole game is O(n² log n).',
+        php: 'Simplest: sort the stones every turn and take the last two. Sorting each turn costs O(n log n), so the whole game is O(n² log n).',
       },
       {
         python: 'Faster: a heap hands you the biggest item quickly. heapq is a min heap (it pops the smallest), so store each weight as a negative number.',
         javascript: 'Faster: a heap hands you the biggest item quickly. The starter\'s heap is built with (a, b) => a > b, so it pops the biggest first.',
+        php: 'Faster: a heap hands you the biggest item quickly. PHP has SplMaxHeap built in: insert() adds a weight and extract() takes out the biggest.',
       },
       {
         python: 'Each turn, heappop two weights. If they differ, heappush the difference back (as a negative number again).',
         javascript: 'Each turn, pop two weights. If they differ, push back the difference.',
+        php: 'Each turn, pop two weights. If they differ, push back the difference.',
       },
     ],
     complexity: {
@@ -195,7 +208,7 @@ export const ADVANCED: Problem[] = [
       space: 'O(n)',
       why: 'Each turn removes at least one stone, so there are at most n turns, and taking a stone out of the heap or putting one in takes about log n steps. The heap holds every stone.',
     },
-    concepts: { python: ['heap', 'heapq', 'while', 'list-comprehension'], javascript: ['heap', 'classes', 'while'] },
+    concepts: { python: ['heap', 'heapq', 'while', 'list-comprehension'], javascript: ['heap', 'classes', 'while'], php: ['heap', 'classes', 'while'] },
     functionName: 'lastStoneWeight',
     starters: {
       python: `import heapq
@@ -217,6 +230,17 @@ function lastStoneWeight(stones) {
     break
   }
   return heap.size > 0 ? heap.peek() : 0
+}
+`,
+      php: `<?php
+function lastStoneWeight($stones) {
+    $heap = new SplMaxHeap(); // PHP's built-in heap: extract() gives the biggest first
+    foreach ($stones as $s) $heap->insert($s);
+    while (count($heap) > 1) {
+        // extract the two heaviest and smash them
+        break;
+    }
+    return count($heap) > 0 ? $heap->top() : 0;
 }
 `,
     },
@@ -241,6 +265,7 @@ function lastStoneWeight(stones) {
       {
         python: 'Faster: sorting works in O(n log n). A heap can do better: keep a min heap of the k largest numbers seen so far.',
         javascript: 'Faster: sorting works in O(n log n). A heap can do better: keep a min heap (the starter\'s MinHeap) of the k largest numbers seen so far.',
+        php: "Faster: sorting works in O(n log n). A heap can do better: keep a min heap (the starter's MinHeap) of the k largest numbers seen so far.",
       },
       'Add each number to the heap. When it holds more than k, take out the smallest. At the end, the smallest in the heap is the k-th largest.',
     ],
@@ -251,7 +276,7 @@ function lastStoneWeight(stones) {
       why: 'Every number goes into the heap once, and the heap never holds more than k + 1 numbers, so putting one in or taking one out takes about log k steps. n is the length of nums.',
     },
     speed: SPEED.findKthLargest,
-    concepts: { python: ['heap', 'heapq', 'sorting'], javascript: ['heap', 'classes', 'sorting'] },
+    concepts: { python: ['heap', 'heapq', 'sorting'], javascript: ['heap', 'classes', 'sorting'], php: ['heap', 'classes', 'sorting'] },
     functionName: 'findKthLargest',
     starters: {
       python: `import heapq
@@ -261,6 +286,12 @@ def findKthLargest(nums, k):
 `,
       javascript: `${MIN_HEAP}
 function findKthLargest(nums, k) {
+
+}
+`,
+      php: `<?php
+// PHP has heaps built in: new SplMinHeap() (smallest first) and new SplMaxHeap() (biggest first).
+function findKthLargest($nums, $k) {
 
 }
 `,
@@ -282,6 +313,7 @@ function findKthLargest(nums, k) {
       {
         python: 'Return the k numbers that appear most often in nums, as a list in any order.',
         javascript: 'Return the k numbers that appear most often in nums, as an array in any order.',
+        php: 'Return the k numbers that appear most often in nums, as an array in any order.',
       },
       'The answer is always unique: there is never a tie for the last place.',
     ],
@@ -290,11 +322,13 @@ function findKthLargest(nums, k) {
       {
         python: 'Simplest: count each number in a dict, then sort the different numbers by their count, most first, and take the first k. Sorting makes it O(n log n), which is fine here.',
         javascript: 'Simplest: count each number in a Map, then sort the different numbers by their count, most first, and take the first k. Sorting makes it O(n log n), which is fine here.',
+        php: 'Simplest: count each number in an array ($counts[$n]++), then sort the different numbers by their count with arsort(), most first, and take the first k. Sorting makes it O(n log n), which is fine here.',
       },
       'Faster: you only need the top k, not everything in order. Keep a min heap of at most k (count, number) pairs.',
       {
         python: 'heapq compares tuples by their first item, so heappush (count, number). When the heap holds more than k, heappop the smallest count.',
         javascript: 'Build the heap with (a, b) => a[0] < b[0] and push [count, number]. When it holds more than k, pop the smallest count.',
+        php: 'SplMinHeap compares arrays item by item, so insert [count, number]. When it holds more than k, extract() the smallest count.',
       },
     ],
     complexity: {
@@ -304,9 +338,10 @@ function findKthLargest(nums, k) {
       why: {
         python: 'Counting is one pass. Each different number goes through a heap of at most k items, which takes about log k steps. The counts dict can hold every number: O(n).',
         javascript: 'Counting is one pass. Each different number goes through a heap of at most k items, which takes about log k steps. The counts Map can hold every number: O(n).',
+        php: 'Counting is one pass. Each different number goes through a heap of at most k items, which takes about log k steps. The counts array can hold every number: O(n).',
       },
     },
-    concepts: { python: ['heap', 'heapq', 'counting', 'dicts', 'tuples'], javascript: ['heap', 'classes', 'counting', 'dicts'] },
+    concepts: { python: ['heap', 'heapq', 'counting', 'dicts', 'tuples'], javascript: ['heap', 'classes', 'counting', 'dicts'], php: ['heap', 'classes', 'counting', 'dicts'] },
     functionName: 'topKFrequent',
     starters: {
       python: `import heapq
@@ -316,6 +351,12 @@ def topKFrequent(nums, k):
 `,
       javascript: `${MIN_HEAP}
 function topKFrequent(nums, k) {
+
+}
+`,
+      php: `<?php
+// PHP has heaps built in: new SplMinHeap() (smallest first) and new SplMaxHeap() (biggest first).
+function topKFrequent($nums, $k) {
 
 }
 `,
@@ -343,10 +384,12 @@ function topKFrequent(nums, k) {
       {
         python: 'Faster: fill a table, a list of lists, one row at a time from the top, so each square is worked out once.',
         javascript: 'Faster: fill a table, an array of arrays, one row at a time from the top, so each square is worked out once.',
+        php: 'Faster: fill a table, an array of arrays, one row at a time from the top, so each square is worked out once.',
       },
       {
         python: 'Start every square at 1 with [[1] * n for _ in range(m)]. Then for every square not in the top row or left column, dp[r][c] = dp[r - 1][c] + dp[r][c - 1].',
         javascript: 'Start every square at 1 with Array.from({ length: m }, () => new Array(n).fill(1)). Then for every square not in the top row or left column, dp[r][c] = dp[r - 1][c] + dp[r][c - 1].',
+        php: 'Start every square at 1 with array_fill(0, $m, array_fill(0, $n, 1)). Then for every square not in the top row or left column, $dp[$r][$c] = $dp[$r - 1][$c] + $dp[$r][$c - 1].',
       },
     ],
     complexity: {
@@ -356,13 +399,18 @@ function topKFrequent(nums, k) {
       why: 'Every one of the m × n squares is worked out once, from two squares already done, and the table keeps them all. Keeping just one row would make the space O(n).',
     },
     speed: SPEED.uniquePaths,
-    concepts: { python: ['dp-table', 'recursion', 'memoization', 'nested-loops', 'list-comprehension'], javascript: ['dp-table', 'recursion', 'memoization', 'nested-loops'] },
+    concepts: { python: ['dp-table', 'recursion', 'memoization', 'nested-loops', 'list-comprehension'], javascript: ['dp-table', 'recursion', 'memoization', 'nested-loops'], php: ['dp-table', 'recursion', 'memoization', 'nested-loops'] },
     functionName: 'uniquePaths',
     starters: {
       python: `def uniquePaths(m, n):
     pass
 `,
       javascript: `function uniquePaths(m, n) {
+
+}
+`,
+      php: `<?php
+function uniquePaths($m, $n) {
 
 }
 `,
@@ -397,13 +445,18 @@ function topKFrequent(nums, k) {
       why: 'm and n are the lengths of text1 and text2. Each of the (m + 1) × (n + 1) squares of the table is filled once, from squares already filled.',
     },
     speed: SPEED.longestCommonSubsequence,
-    concepts: { python: ['dp-table', 'recursion', 'memoization', 'strings', 'nested-loops'], javascript: ['dp-table', 'recursion', 'memoization', 'strings', 'nested-loops'] },
+    concepts: { python: ['dp-table', 'recursion', 'memoization', 'strings', 'nested-loops'], javascript: ['dp-table', 'recursion', 'memoization', 'strings', 'nested-loops'], php: ['dp-table', 'recursion', 'memoization', 'strings', 'nested-loops'] },
     functionName: 'longestCommonSubsequence',
     starters: {
       python: `def longestCommonSubsequence(text1, text2):
     pass
 `,
       javascript: `function longestCommonSubsequence(text1, text2) {
+
+}
+`,
+      php: `<?php
+function longestCommonSubsequence($text1, $text2) {
 
 }
 `,
@@ -440,13 +493,18 @@ function topKFrequent(nums, k) {
       why: 'm and n are the lengths of word1 and word2. Each square of the (m + 1) × (n + 1) table is filled once, from three squares already filled.',
     },
     speed: SPEED.minDistance,
-    concepts: { python: ['dp-table', 'recursion', 'memoization', 'strings', 'nested-loops'], javascript: ['dp-table', 'recursion', 'memoization', 'strings', 'nested-loops'] },
+    concepts: { python: ['dp-table', 'recursion', 'memoization', 'strings', 'nested-loops'], javascript: ['dp-table', 'recursion', 'memoization', 'strings', 'nested-loops'], php: ['dp-table', 'recursion', 'memoization', 'strings', 'nested-loops'] },
     functionName: 'minDistance',
     starters: {
       python: `def minDistance(word1, word2):
     pass
 `,
       javascript: `function minDistance(word1, word2) {
+
+}
+`,
+      php: `<?php
+function minDistance($word1, $word2) {
 
 }
 `,
@@ -480,13 +538,18 @@ function topKFrequent(nums, k) {
       why: 'The two pointers move toward each other one bar at a time and meet once, so every bar is looked at once. Only a handful of numbers are kept.',
     },
     speed: SPEED.trap,
-    concepts: { python: ['two-pointers', 'running-best', 'while', 'min-max-sum'], javascript: ['two-pointers', 'running-best', 'while', 'min-max-sum'] },
+    concepts: { python: ['two-pointers', 'running-best', 'while', 'min-max-sum'], javascript: ['two-pointers', 'running-best', 'while', 'min-max-sum'], php: ['two-pointers', 'running-best', 'while', 'min-max-sum'] },
     functionName: 'trap',
     starters: {
       python: `def trap(height):
     pass
 `,
       javascript: `function trap(height) {
+
+}
+`,
+      php: `<?php
+function trap($height) {
 
 }
 `,
@@ -521,13 +584,18 @@ function topKFrequent(nums, k) {
       why: 'Every bar is pushed once and popped once, so the inner loop runs n times in total, not n times for each bar. The stack can hold every bar when the heights only go up.',
     },
     speed: SPEED.largestRectangleArea,
-    concepts: { python: ['monotonic-stack', 'stack', 'running-best', 'while'], javascript: ['monotonic-stack', 'stack', 'running-best', 'while'] },
+    concepts: { python: ['monotonic-stack', 'stack', 'running-best', 'while'], javascript: ['monotonic-stack', 'stack', 'running-best', 'while'], php: ['monotonic-stack', 'stack', 'running-best', 'while'] },
     functionName: 'largestRectangleArea',
     starters: {
       python: `def largestRectangleArea(heights):
     pass
 `,
       javascript: `function largestRectangleArea(heights) {
+
+}
+`,
+      php: `<?php
+function largestRectangleArea($heights) {
 
 }
 `,
@@ -550,15 +618,17 @@ function topKFrequent(nums, k) {
       {
         python: 'lists holds k linked lists, each sorted from smallest to largest. Merge them all into one sorted linked list and return its first node.',
         javascript: 'You get an array of k linked chains of nodes, each sorted from smallest to largest. Merge them all into one sorted chain and return its first node.',
+        php: 'You get an array of k linked chains of nodes, each sorted from smallest to largest. Merge them all into one sorted chain and return its first node.',
       },
       {
         python: 'Any of the linked lists may be empty (None), and lists itself may be empty.',
         javascript: 'Any of the chains may be empty (null), and the array itself may be empty.',
+        php: 'Any of the chains may be empty (null), and the array itself may be empty.',
       },
     ],
     constraints: [
-      { python: 'lists has 0 to 10⁴ linked lists', javascript: 'The array has 0 to 10⁴ chains' },
-      { python: 'Each linked list has 0 to 500 nodes, sorted from smallest to largest.', javascript: 'Each chain has 0 to 500 nodes, sorted from smallest to largest.' },
+      { python: 'lists has 0 to 10⁴ linked lists', javascript: 'The array has 0 to 10⁴ chains', php: 'The array has 0 to 10⁴ chains' },
+      { python: 'Each linked list has 0 to 500 nodes, sorted from smallest to largest.', javascript: 'Each chain has 0 to 500 nodes, sorted from smallest to largest.', php: 'Each chain has 0 to 500 nodes, sorted from smallest to largest.' },
       'There are at most 10⁴ nodes in all.',
       '-10⁴ ≤ Node.val ≤ 10⁴',
     ],
@@ -566,15 +636,18 @@ function topKFrequent(nums, k) {
       {
         python: 'Simplest: keep a pointer to the front of every linked list. Each time, look at all k fronts, take the smallest, and move that pointer on. Finding the smallest takes k looks, for every one of N nodes: O(N·k).',
         javascript: 'Simplest: keep a pointer to the front of every chain. Each time, look at all k fronts, take the smallest, and move that pointer on. Finding the smallest takes k looks, for every one of N nodes: O(N·k).',
+        php: 'Simplest: keep a pointer to the front of every chain. Each time, look at all k fronts, take the smallest, and move that pointer on. Finding the smallest takes k looks, for every one of N nodes: O(N·k).',
       },
       'Faster: a min heap holding the k fronts gives you the smallest in about log k steps.',
       {
         python: 'heappush (node.val, i, node) for each front; the index i breaks ties, since heapq cannot compare two nodes. heappop the smallest, add it to the merged linked list, and heappush its next node if there is one.',
         javascript: 'Build the heap with (a, b) => a.val < b.val and push each front node. Pop the smallest, add it to the merged chain, and push its next node if there is one.',
+        php: 'SplPriorityQueue pops the highest priority first, so insert each front node with priority -$node->val. extract() the smallest, add it to the merged chain, and insert its next node if there is one.',
       },
       {
         python: 'A dummy node to start the merged linked list saves special-casing the first node.',
         javascript: 'A dummy node to start the merged chain saves special-casing the first node.',
+        php: 'A dummy node to start the merged chain saves special-casing the first node.',
       },
     ],
     complexity: {
@@ -584,11 +657,12 @@ function topKFrequent(nums, k) {
       why: {
         python: 'N is the number of nodes in all and k the number of linked lists. Every node goes through the heap once, and the heap holds at most k nodes, so putting a node in or taking one out is about log k steps. The nodes themselves are reused, not copied.',
         javascript: 'N is the number of nodes in all and k the number of chains. Every node goes through the heap once, and the heap holds at most k nodes, so putting a node in or taking one out is about log k steps. The nodes themselves are reused, not copied.',
+        php: 'N is the number of nodes in all and k the number of chains. Every node goes through the heap once, and the heap holds at most k nodes, so putting a node in or taking one out is about log k steps. The nodes themselves are reused, not copied.',
       },
     },
     speed: SPEED.mergeKLists,
     io: { args: ['lists'], result: 'list' },
-    concepts: { python: ['heap', 'heapq', 'linked-list', 'dummy-node', 'tuples'], javascript: ['heap', 'classes', 'linked-list', 'dummy-node'] },
+    concepts: { python: ['heap', 'heapq', 'linked-list', 'dummy-node', 'tuples'], javascript: ['heap', 'classes', 'linked-list', 'dummy-node'], php: ['heap', 'classes', 'linked-list', 'dummy-node'] },
     functionName: 'mergeKLists',
     starters: {
       python: `import heapq
@@ -600,6 +674,13 @@ def mergeKLists(lists):
       javascript: `${MIN_HEAP}
 ${LIST_NODE_JS}
 function mergeKLists(lists) {
+
+}
+`,
+      php: `<?php
+// PHP has heaps built in: SplMinHeap, SplMaxHeap and SplPriorityQueue (highest priority first).
+${LIST_NODE_PHP}
+function mergeKLists($lists) {
 
 }
 `,

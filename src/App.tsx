@@ -55,12 +55,22 @@ for (const n of nums) {
 }
 console.log(total)
 `,
+  php: `<?php
+$nums = [4, 8, 15, 16, 23, 42];
+$total = 0;
+foreach ($nums as $n) {
+    $total += $n;
+}
+echo $total;
+`,
 }
 
 const LANGUAGES: { id: Language; label: string }[] = [
   { id: 'python', label: 'Python' },
   { id: 'javascript', label: 'JavaScript' },
+  { id: 'php', label: 'PHP' },
 ]
+const LANGUAGE_NAME = Object.fromEntries(LANGUAGES.map((l) => [l.id, l.label])) as Record<Language, string>
 
 const LANGUAGE_KEY = 'clt.language.v1'
 // SQL is a switch of its own, so Python or JavaScript stays picked underneath for when you come back.
@@ -99,6 +109,10 @@ const starterCode = (): Record<Language, Record<string, string>> => ({
   javascript: {
     [PLAYGROUND]: STARTERS.javascript,
     ...Object.fromEntries([...PROBLEMS, ...CONCEPTS.javascript, ...OOP_PROBLEMS].map((p) => [p.id, p.starters.javascript])),
+  },
+  php: {
+    [PLAYGROUND]: STARTERS.php,
+    ...Object.fromEntries([...PROBLEMS, ...CONCEPTS.php, ...OOP_PROBLEMS].map((p) => [p.id, p.starters.php])),
   },
 })
 
@@ -584,7 +598,9 @@ export default function App() {
         ? 'Loading SQLite…'
         : language === 'python'
           ? 'Loading Python…'
-          : 'Starting…'
+          : language === 'php'
+            ? 'Loading PHP…'
+            : 'Starting…'
       : shownStatus === 'running'
         ? 'Running…'
         : shownError
@@ -680,6 +696,7 @@ export default function App() {
                   )
                 })}
               </select>
+              {CONCEPTS[language].length > 0 && (
               <select
                 className={conceptOpen ? 'problem-select concept-select active' : 'problem-select concept-select'}
                 value={conceptOpen ? problem.id : ''}
@@ -698,6 +715,7 @@ export default function App() {
                 )}
                 <ConceptOptions problems={CONCEPTS[language]} solved={solutions[language]} />
               </select>
+              )}
               <select
                 className={problem?.track === 'oop' ? 'problem-select concept-select active' : 'problem-select concept-select'}
                 value={problem?.track === 'oop' ? problem.id : ''}
@@ -831,7 +849,7 @@ export default function App() {
               >
                 <KeyboardIcon />
               </button>
-              {(look === 'focus' || paper) && <ProgressMeter {...progress} subject={sqlOn ? 'SQL' : language === 'python' ? 'Python' : 'JavaScript'} />}
+              {(look === 'focus' || paper) && <ProgressMeter {...progress} subject={sqlOn ? 'SQL' : LANGUAGE_NAME[language]} />}
               <span className={`status status-${shownError ? 'error' : shownStatus}`}>{statusText}</span>
             </div>
           </header>
@@ -889,7 +907,7 @@ export default function App() {
                 padding: { top: 14 },
                 minimap: { enabled: false },
                 scrollBeyondLastLine: false,
-                tabSize: language === 'python' ? 4 : 2,
+                tabSize: language === 'javascript' ? 2 : 4,
                 // Word suggestions only on Ctrl+Space, so they don't pop up (and grab Enter) while typing.
                 quickSuggestions: false,
                 // Re-measure when a divider drag resizes the pane.
@@ -1008,7 +1026,7 @@ export default function App() {
                 }
               />
             ) : (
-              <p className="muted">{status === 'loading' && language === 'python' ? 'Starting Python in your browser…' : 'Write some code.'}</p>
+              <p className="muted">{status === 'loading' && language !== 'javascript' ? `Starting ${LANGUAGE_NAME[language]} in your browser…` : 'Write some code.'}</p>
             )}
             </div>
             {trace && !covered && <div {...layout.consoleDivider} />}

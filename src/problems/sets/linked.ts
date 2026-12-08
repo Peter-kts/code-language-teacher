@@ -18,6 +18,15 @@ const LIST_NODE = {
 //   }
 // }
 `,
+  php: `// class ListNode {
+//     public $val;
+//     public $next;
+//     function __construct($val = 0, $next = null) {
+//         $this->val = $val;
+//         $this->next = $next;
+//     }
+// }
+`,
 }
 
 const TREE_NODE = {
@@ -33,6 +42,17 @@ const TREE_NODE = {
 //     this.left = left
 //     this.right = right
 //   }
+// }
+`,
+  php: `// class TreeNode {
+//     public $val;
+//     public $left;
+//     public $right;
+//     function __construct($val = 0, $left = null, $right = null) {
+//         $this->val = $val;
+//         $this->left = $left;
+//         $this->right = $right;
+//     }
 // }
 `,
 }
@@ -65,10 +85,12 @@ export const LINKED: Problem[] = [
       {
         python: 'Given head, the first node of a singly linked list, reverse the list and return the first node of the reversed list.',
         javascript: 'Given head, the first node of a chain of linked nodes, reverse the chain and return its new first node.',
+        php: 'Given head, the first node of a chain of linked nodes, reverse the chain and return its new first node.',
       },
       {
         python: 'For 1 → 2 → 3 → 4 → 5 the answer is 5 → 4 → 3 → 2 → 1. An empty list (head is None) stays empty.',
         javascript: 'For 1 → 2 → 3 → 4 → 5 the answer is 5 → 4 → 3 → 2 → 1. An empty chain (head is null) stays empty.',
+        php: 'For 1 → 2 → 3 → 4 → 5 the answer is 5 → 4 → 3 → 2 → 1. An empty chain (head is null) stays empty.',
       },
     ],
     constraints: ['0 to 5,000 nodes', '-5,000 ≤ Node.val ≤ 5,000'],
@@ -76,6 +98,7 @@ export const LINKED: Problem[] = [
       {
         python: 'Simplest: walk the list, append every value to a Python list, then build new nodes in reverse order. That is O(n) time but O(n) extra space.',
         javascript: 'Simplest: walk the nodes, push every value into an array, then build new nodes in reverse order. That is O(n) time but O(n) extra space.',
+        php: 'Simplest: walk the nodes, add every value to an array ($values[] = $node->val), then build new nodes in reverse order. That is O(n) time but O(n) extra space.',
       },
       'Faster on memory: turn the arrows around as you walk. Each node should point at the node that came before it.',
       'Before changing cur.next, save it in a variable (nxt), or you lose the rest of the nodes. Then move prev to cur and cur to nxt.',
@@ -83,7 +106,7 @@ export const LINKED: Problem[] = [
     ],
     complexity: { time: 'O(n)', space: 'O(1)', why: 'Each node is visited once, and only prev, cur and nxt are kept, however many nodes there are.' },
     io: { args: ['list'], result: 'list' },
-    concepts: { python: ['linked-list', 'while', 'classes'], javascript: ['linked-list', 'while', 'classes'] },
+    concepts: { python: ['linked-list', 'while', 'classes'], javascript: ['linked-list', 'while', 'classes'], php: ['linked-list', 'while', 'classes'] },
     functionName: 'reverseLinkedList',
     starters: {
       python: `${LIST_NODE.python}
@@ -106,6 +129,18 @@ function reverseLinkedList(head) {
   return prev
 }
 `,
+      php: `<?php
+${LIST_NODE.php}
+function reverseLinkedList($head) {
+    $prev = null;
+    $cur = $head;
+    while ($cur) {
+        // point $cur back at $prev, then move $prev and $cur one step forward
+        break;
+    }
+    return $prev;
+}
+`,
     },
     tests: [
       { args: [[1, 2, 3, 4, 5]], expected: [5, 4, 3, 2, 1] },
@@ -123,6 +158,7 @@ function reverseLinkedList(head) {
       {
         python: 'You are given list1 and list2, the first nodes of two sorted linked lists. Merge them into one sorted list by joining their nodes together, and return its first node.',
         javascript: 'You are given list1 and list2, the first nodes of two sorted chains of linked nodes. Merge them into one sorted chain by joining their nodes together, and return its first node.',
+        php: 'You are given list1 and list2, the first nodes of two sorted chains of linked nodes. Merge them into one sorted chain by joining their nodes together, and return its first node.',
       },
       'For 1 → 2 → 4 and 1 → 3 → 4 the answer is 1 → 1 → 2 → 3 → 4 → 4.',
     ],
@@ -132,10 +168,12 @@ function reverseLinkedList(head) {
       {
         python: 'A dummy node saves you from special-casing the first node: keep a tail that starts at dummy, attach the smaller node to tail.next, and move tail forward. The answer is dummy.next.',
         javascript: 'A dummy node saves you from special-casing the first node: keep a tail that starts at dummy, attach the smaller node to tail.next, and move tail forward. The answer is dummy.next.',
+        php: 'A dummy node saves you from special-casing the first node: keep a $tail that starts at $dummy, attach the smaller node to $tail->next, and move $tail forward. The answer is $dummy->next.',
       },
       {
         python: 'When one side runs out, the other is already sorted: attach all of it at once with tail.next = list1 or list2.',
         javascript: 'When one side runs out, the other is already sorted: attach all of it at once with tail.next = list1 || list2.',
+        php: 'When one side runs out, the other is already sorted: attach all of it at once with $tail->next = $list1 ?? $list2.',
       },
     ],
     complexity: {
@@ -144,7 +182,7 @@ function reverseLinkedList(head) {
       why: 'n is the number of nodes on both sides together. Each step moves one node into place, and the nodes are reused, so only dummy and tail are extra.',
     },
     io: { args: ['list', 'list'], result: 'list' },
-    concepts: { python: ['linked-list', 'dummy-node', 'while'], javascript: ['linked-list', 'dummy-node', 'while'] },
+    concepts: { python: ['linked-list', 'dummy-node', 'while'], javascript: ['linked-list', 'dummy-node', 'while'], php: ['linked-list', 'dummy-node', 'while'] },
     functionName: 'mergeTwoLists',
     starters: {
       python: `${LIST_NODE.python}
@@ -169,6 +207,19 @@ function mergeTwoLists(list1, list2) {
   return dummy.next
 }
 `,
+      php: `<?php
+${LIST_NODE.php}
+function mergeTwoLists($list1, $list2) {
+    $dummy = new ListNode();
+    $tail = $dummy;
+    while ($list1 && $list2) {
+        // attach the smaller node to $tail, then move forward
+        break;
+    }
+    // attach whatever is left
+    return $dummy->next;
+}
+`,
     },
     tests: [
       { args: [[1, 2, 4], [1, 3, 4]], expected: [1, 1, 2, 3, 4, 4] },
@@ -187,10 +238,12 @@ function mergeTwoLists(list1, list2) {
       {
         python: 'Given head, the first node of a linked list, return True if the list has a cycle: following next from some node eventually leads back to that same node. Return False if the list ends (some node.next is None).',
         javascript: 'Given head, the first node of a chain of linked nodes, return true if it has a cycle: following next from some node eventually leads back to that same node. Return false if the chain ends (some node.next is null).',
+        php: 'Given head, the first node of a chain of linked nodes, return true if it has a cycle: following next from some node eventually leads back to that same node. Return false if the chain ends (some $node->next is null).',
       },
       {
         python: 'The tests write each list as its values and pos, the index of the node the last node links back to (-1 for no cycle). pos is not passed to your function: it only says how the list is built. For values [3, 2, 0, -4] and pos 1, the node -4 points back at the node 2.',
         javascript: 'The tests write each chain as its values and pos, the index of the node the last node links back to (-1 for no cycle). pos is not passed to your function: it only says how the chain is built. For values [3, 2, 0, -4] and pos 1, the node -4 points back at the node 2.',
+        php: 'The tests write each chain as its values and pos, the index of the node the last node links back to (-1 for no cycle). pos is not passed to your function: it only says how the chain is built. For values [3, 2, 0, -4] and pos 1, the node -4 points back at the node 2.',
       },
     ],
     constraints: ['0 to 10⁴ nodes', '-10⁵ ≤ Node.val ≤ 10⁵', 'pos is -1 or a valid index.'],
@@ -198,12 +251,14 @@ function mergeTwoLists(list1, list2) {
       {
         python: 'Simplest: walk the list and keep a set of the nodes you have visited. If you reach one that is already in the set, there is a cycle. That is O(n) time, but O(n) extra space.',
         javascript: 'Simplest: walk the nodes and keep a Set of the nodes you have visited. If you reach one that is already in the Set, there is a cycle. That is O(n) time, but O(n) extra space.',
+        php: 'Simplest: walk the nodes and keep an SplObjectStorage (a set of objects) of the nodes you have visited. If you reach one that is already in it, there is a cycle. That is O(n) time, but O(n) extra space.',
       },
       'Faster on memory: use two pointers. slow moves one step at a time, fast moves two.',
       'If there is no cycle, fast reaches the end. If there is one, fast laps around and lands on the same node as slow.',
       {
         python: 'Compare nodes with slow is fast, not their values: two different nodes can hold the same value.',
         javascript: 'Compare the nodes themselves with slow === fast, not their values: two different nodes can hold the same value.',
+        php: 'Compare the nodes themselves with $slow === $fast (the same object), not their values: two different nodes can hold the same value.',
       },
     ],
     complexity: {
@@ -212,7 +267,7 @@ function mergeTwoLists(list1, list2) {
       why: 'n is the number of nodes. Once both pointers are inside the cycle, fast gains one node on slow every step, so it catches up in fewer steps than the cycle has nodes. Only two pointers are kept.',
     },
     io: { args: ['cycle'] },
-    concepts: { python: ['linked-list', 'slow-fast', 'while'], javascript: ['linked-list', 'slow-fast', 'while'] },
+    concepts: { python: ['linked-list', 'slow-fast', 'while'], javascript: ['linked-list', 'slow-fast', 'while'], php: ['linked-list', 'slow-fast', 'while'] },
     functionName: 'hasCycle',
     starters: {
       python: `${LIST_NODE.python}
@@ -235,6 +290,18 @@ function hasCycle(head) {
   return false
 }
 `,
+      php: `<?php
+${LIST_NODE.php}
+function hasCycle($head) {
+    $slow = $head;
+    $fast = $head;
+    while ($fast && $fast->next) {
+        // move $slow one step and $fast two steps, then check if they met
+        break;
+    }
+    return false;
+}
+`,
     },
     tests: [
       { args: [{ values: [3, 2, 0, -4], pos: 1 }], expected: true },
@@ -254,6 +321,7 @@ function hasCycle(head) {
       {
         python: 'Given head, the first node of a linked list, remove the n-th node from the end of the list and return its first node.',
         javascript: 'Given head, the first node of a chain of linked nodes, remove the n-th node from the end and return the first node of what is left.',
+        php: 'Given head, the first node of a chain of linked nodes, remove the n-th node from the end and return the first node of what is left.',
       },
       'For 1 → 2 → 3 → 4 → 5 and n = 2, the node 4 goes: 1 → 2 → 3 → 5.',
     ],
@@ -266,7 +334,7 @@ function hasCycle(head) {
     ],
     complexity: { time: 'O(n)', space: 'O(1)', why: 'n here is the number of nodes. Each pointer walks the nodes at most once, and only two pointers and a dummy node are extra.' },
     io: { args: ['list', null], result: 'list' },
-    concepts: { python: ['linked-list', 'dummy-node', 'two-pointers'], javascript: ['linked-list', 'dummy-node', 'two-pointers'] },
+    concepts: { python: ['linked-list', 'dummy-node', 'two-pointers'], javascript: ['linked-list', 'dummy-node', 'two-pointers'], php: ['linked-list', 'dummy-node', 'two-pointers'] },
     functionName: 'removeNthFromEnd',
     starters: {
       python: `${LIST_NODE.python}
@@ -275,6 +343,12 @@ def removeNthFromEnd(head, n):
 `,
       javascript: `${LIST_NODE.javascript}
 function removeNthFromEnd(head, n) {
+
+}
+`,
+      php: `<?php
+${LIST_NODE.php}
+function removeNthFromEnd($head, $n) {
 
 }
 `,
@@ -297,6 +371,7 @@ function removeNthFromEnd(head, n) {
       {
         python: 'The tests write a tree level by level, left to right, with None where a child is missing: [3, 9, 20, None, None, 15, 7] is 3 with children 9 and 20, and 20 has children 15 and 7. Its depth is 3. An empty tree has depth 0.',
         javascript: 'The tests write a tree level by level, left to right, with null where a child is missing: [3, 9, 20, null, null, 15, 7] is 3 with children 9 and 20, and 20 has children 15 and 7. Its depth is 3. An empty tree has depth 0.',
+        php: 'The tests write a tree level by level, left to right, with null where a child is missing: [3, 9, 20, null, null, 15, 7] is 3 with children 9 and 20, and 20 has children 15 and 7. Its depth is 3. An empty tree has depth 0.',
       },
     ],
     constraints: ['0 to 10⁴ nodes', '-100 ≤ Node.val ≤ 100'],
@@ -305,10 +380,12 @@ function removeNthFromEnd(head, n) {
       {
         python: 'The base case is an empty tree: if root is None, the depth is 0.',
         javascript: 'The base case is an empty tree: if root is null, the depth is 0.',
+        php: 'The base case is an empty tree: if $root is null, the depth is 0.',
       },
       {
         python: 'Call maxDepth on root.left and root.right, and use max() to pick the bigger answer.',
         javascript: 'Call maxDepth on root.left and root.right, and use Math.max() to pick the bigger answer.',
+        php: 'Call maxDepth on $root->left and $root->right, and use max() to pick the bigger answer.',
       },
     ],
     complexity: {
@@ -318,7 +395,7 @@ function removeNthFromEnd(head, n) {
       extra: ['O(h)'],
     },
     io: { args: ['tree'] },
-    concepts: { python: ['tree-recursion', 'recursion', 'min-max-sum'], javascript: ['tree-recursion', 'recursion', 'min-max-sum'] },
+    concepts: { python: ['tree-recursion', 'recursion', 'min-max-sum'], javascript: ['tree-recursion', 'recursion', 'min-max-sum'], php: ['tree-recursion', 'recursion', 'min-max-sum'] },
     functionName: 'maxDepth',
     starters: {
       python: `${TREE_NODE.python}
@@ -336,6 +413,16 @@ function maxDepth(root) {
     return 0
   }
   // ask each side for its depth, then count this node too
+}
+`,
+      php: `<?php
+${TREE_NODE.php}
+function maxDepth($root) {
+    if ($root === null) {
+        // base case: an empty tree has depth 0
+        return 0;
+    }
+    // ask each side for its depth, then count this node too
 }
 `,
     },
@@ -357,6 +444,7 @@ function maxDepth(root) {
       {
         python: '[4, 2, 7, 1, 3, 6, 9] becomes [4, 7, 2, 9, 6, 3, 1]. Trees are written level by level, with None where a child is missing.',
         javascript: '[4, 2, 7, 1, 3, 6, 9] becomes [4, 7, 2, 9, 6, 3, 1]. Trees are written level by level, with null where a child is missing.',
+        php: '[4, 2, 7, 1, 3, 6, 9] becomes [4, 7, 2, 9, 6, 3, 1]. Trees are written level by level, with null where a child is missing.',
       },
     ],
     constraints: ['0 to 100 nodes', '-100 ≤ Node.val ≤ 100'],
@@ -365,10 +453,12 @@ function maxDepth(root) {
       {
         python: 'Recursively: swap root.left and root.right (root.left, root.right = root.right, root.left), then invert each side.',
         javascript: 'Recursively: swap root.left and root.right ([root.left, root.right] = [root.right, root.left]), then invert each side.',
+        php: 'Recursively: swap $root->left and $root->right ([$root->left, $root->right] = [$root->right, $root->left]), then invert each side.',
       },
       {
         python: 'The base case is an empty tree: if root is None, there is nothing to swap.',
         javascript: 'The base case is an empty tree: if root is null, there is nothing to swap.',
+        php: 'The base case is an empty tree: if $root is null, there is nothing to swap.',
       },
     ],
     complexity: {
@@ -378,7 +468,7 @@ function maxDepth(root) {
       extra: ['O(h)'],
     },
     io: { args: ['tree'], result: 'tree' },
-    concepts: { python: ['tree-recursion', 'recursion', 'tuples'], javascript: ['tree-recursion', 'recursion', 'destructuring'] },
+    concepts: { python: ['tree-recursion', 'recursion', 'tuples'], javascript: ['tree-recursion', 'recursion', 'destructuring'], php: ['tree-recursion', 'recursion', 'destructuring'] },
     functionName: 'invertTree',
     starters: {
       python: `${TREE_NODE.python}
@@ -393,6 +483,14 @@ function invertTree(root) {
   if (root === null) return null
   // swap root's two children, then invert each side
   return root
+}
+`,
+      php: `<?php
+${TREE_NODE.php}
+function invertTree($root) {
+    if ($root === null) return null;
+    // swap $root's two children, then invert each side
+    return $root;
 }
 `,
     },
@@ -412,10 +510,12 @@ function invertTree(root) {
       {
         python: 'Given p and q, the roots of two binary trees, return True if they are the same: the same shape, with the same value in every matching node. Return False otherwise.',
         javascript: 'Given p and q, the roots of two binary trees, return true if they are the same: the same shape, with the same value in every matching node. Return false otherwise.',
+        php: 'Given p and q, the roots of two binary trees, return true if they are the same: the same shape, with the same value in every matching node. Return false otherwise.',
       },
       {
         python: '[1, 2] and [1, None, 2] hold the same values, but 2 is a left child in one and a right child in the other, so they are not the same.',
         javascript: '[1, 2] and [1, null, 2] hold the same values, but 2 is a left child in one and a right child in the other, so they are not the same.',
+        php: '[1, 2] and [1, null, 2] hold the same values, but 2 is a left child in one and a right child in the other, so they are not the same.',
       },
     ],
     constraints: ['Each tree has 0 to 100 nodes', '-10⁴ ≤ Node.val ≤ 10⁴'],
@@ -423,11 +523,13 @@ function invertTree(root) {
       {
         python: 'Two empty trees are the same. If only one of p and q is None, they are not.',
         javascript: 'Two empty trees are the same. If only one of p and q is null, they are not.',
+        php: 'Two empty trees are the same. If only one of $p and $q is null, they are not.',
       },
       'If both exist, their values must match, and then their left sides must be the same and their right sides must be the same.',
       {
         python: 'Return isSameTree(p.left, q.left) and isSameTree(p.right, q.right): and stops at the first difference.',
         javascript: 'Return isSameTree(p.left, q.left) && isSameTree(p.right, q.right): && stops at the first difference.',
+        php: 'Return isSameTree($p->left, $q->left) && isSameTree($p->right, $q->right): && stops at the first difference.',
       },
     ],
     complexity: {
@@ -437,7 +539,7 @@ function invertTree(root) {
       extra: ['O(h)'],
     },
     io: { args: ['tree', 'tree'] },
-    concepts: { python: ['tree-recursion', 'recursion', 'early-return'], javascript: ['tree-recursion', 'recursion', 'early-return'] },
+    concepts: { python: ['tree-recursion', 'recursion', 'early-return'], javascript: ['tree-recursion', 'recursion', 'early-return'], php: ['tree-recursion', 'recursion', 'early-return'] },
     functionName: 'isSameTree',
     starters: {
       python: `${TREE_NODE.python}
@@ -453,6 +555,14 @@ function isSameTree(p, q) {
   if (p === null && q === null) return true
   // is only one of them empty? do the values differ?
   // then compare the left sides and the right sides
+}
+`,
+      php: `<?php
+${TREE_NODE.php}
+function isSameTree($p, $q) {
+    if ($p === null && $q === null) return true;
+    // is only one of them empty? do the values differ?
+    // then compare the left sides and the right sides
 }
 `,
     },
@@ -473,10 +583,12 @@ function isSameTree(p, q) {
       {
         python: 'Given root, the root of a binary tree, return its values level by level: a list for each level, from the top down, with each level read left to right.',
         javascript: 'Given root, the root of a binary tree, return its values level by level: an array for each level, from the top down, with each level read left to right.',
+        php: 'Given root, the root of a binary tree, return its values level by level: an array for each level, from the top down, with each level read left to right.',
       },
       {
         python: 'For [3, 9, 20, None, None, 15, 7] the answer is [[3], [9, 20], [15, 7]]. An empty tree gives [].',
         javascript: 'For [3, 9, 20, null, null, 15, 7] the answer is [[3], [9, 20], [15, 7]]. An empty tree gives [].',
+        php: 'For [3, 9, 20, null, null, 15, 7] the answer is [[3], [9, 20], [15, 7]]. An empty tree gives [].',
       },
     ],
     constraints: ['0 to 2,000 nodes', '-1,000 ≤ Node.val ≤ 1,000'],
@@ -485,6 +597,7 @@ function isSameTree(p, q) {
       {
         python: 'collections.deque is a good queue: append adds to the back, and popleft takes from the front quickly.',
         javascript: 'An array works as a queue if you keep a head index for the front instead of using shift(), which has to move every item.',
+        php: 'SplQueue is a good queue: enqueue() adds to the back and dequeue() takes from the front quickly. (array_shift() on a plain array has to renumber every item.)',
       },
       'To keep the levels apart, look at how many nodes are in the queue when a level starts. Take exactly that many, and add their children for the next level.',
     ],
@@ -494,7 +607,7 @@ function isSameTree(p, q) {
       why: 'n is the number of nodes, and each one goes in and out of the queue once. The queue can hold a whole level, which is about n / 2 nodes at the bottom of a full tree.',
     },
     io: { args: ['tree'] },
-    concepts: { python: ['bfs', 'deque', 'lists'], javascript: ['bfs', 'deque', 'lists'] },
+    concepts: { python: ['bfs', 'deque', 'lists'], javascript: ['bfs', 'deque', 'lists'], php: ['bfs', 'deque', 'lists'] },
     functionName: 'levelOrder',
     starters: {
       python: `${TREE_NODE.python}
@@ -503,6 +616,12 @@ def levelOrder(root):
 `,
       javascript: `${TREE_NODE.javascript}
 function levelOrder(root) {
+
+}
+`,
+      php: `<?php
+${TREE_NODE.php}
+function levelOrder($root) {
 
 }
 `,
@@ -524,11 +643,13 @@ function levelOrder(root) {
       {
         python: 'Given root, the root of a binary tree, return True if it is a valid binary search tree, and False otherwise.',
         javascript: 'Given root, the root of a binary tree, return true if it is a valid binary search tree, and false otherwise.',
+        php: 'Given root, the root of a binary tree, return true if it is a valid binary search tree, and false otherwise.',
       },
       "In a valid binary search tree, every value in a node's left subtree is smaller than the node's value, every value in its right subtree is bigger, and both subtrees are valid binary search trees too. Equal values are not allowed.",
       {
         python: '[5, 4, 6, None, None, 3, 7] is not valid: 3 sits below 6 correctly, but it is in the right subtree of 5, so it would have to be bigger than 5.',
         javascript: '[5, 4, 6, null, null, 3, 7] is not valid: 3 sits below 6 correctly, but it is in the right subtree of 5, so it would have to be bigger than 5.',
+        php: '[5, 4, 6, null, null, 3, 7] is not valid: 3 sits below 6 correctly, but it is in the right subtree of 5, so it would have to be bigger than 5.',
       },
     ],
     constraints: ['1 to 10⁴ nodes', '-2³¹ ≤ Node.val ≤ 2³¹ - 1'],
@@ -538,6 +659,7 @@ function levelOrder(root) {
       {
         python: "Going left, the node's value becomes the new upper limit. Going right, it becomes the new lower limit. Start with no limits at all: float('-inf') and float('inf').",
         javascript: "Going left, the node's value becomes the new upper limit. Going right, it becomes the new lower limit. Start with no limits at all: -Infinity and Infinity.",
+        php: "Going left, the node's value becomes the new upper limit. Going right, it becomes the new lower limit. Start with no limits at all: -INF and INF.",
       },
       'A helper function with the limits as extra arguments makes this easy to write recursively.',
     ],
@@ -549,7 +671,7 @@ function levelOrder(root) {
     },
     speed: VALIDATE_SPEED,
     io: { args: ['tree'] },
-    concepts: { python: ['bst', 'tree-recursion', 'recursion'], javascript: ['bst', 'tree-recursion', 'recursion'] },
+    concepts: { python: ['bst', 'tree-recursion', 'recursion'], javascript: ['bst', 'tree-recursion', 'recursion'], php: ['bst', 'tree-recursion', 'recursion'] },
     functionName: 'isValidBST',
     starters: {
       python: `${TREE_NODE.python}
@@ -558,6 +680,12 @@ def isValidBST(root):
 `,
       javascript: `${TREE_NODE.javascript}
 function isValidBST(root) {
+
+}
+`,
+      php: `<?php
+${TREE_NODE.php}
+function isValidBST($root) {
 
 }
 `,
@@ -582,6 +710,7 @@ function isValidBST(root) {
       {
         python: 'In [6, 2, 8, 0, 4, 7, 9, None, None, 3, 5], the answer for 2 and 8 is 6, and for 2 and 4 it is 2, since 2 is above 4.',
         javascript: 'In [6, 2, 8, 0, 4, 7, 9, null, null, 3, 5], the answer for 2 and 8 is 6, and for 2 and 4 it is 2, since 2 is above 4.',
+        php: 'In [6, 2, 8, 0, 4, 7, 9, null, null, 3, 5], the answer for 2 and 8 is 6, and for 2 and 4 it is 2, since 2 is above 4.',
       },
     ],
     constraints: ['2 to 10⁵ nodes', '-10⁹ ≤ Node.val ≤ 10⁹', 'All values are different.', 'p ≠ q, and both are in the tree.'],
@@ -597,7 +726,7 @@ function isValidBST(root) {
       extra: ['O(h)'],
     },
     io: { args: ['tree', null, null] },
-    concepts: { python: ['bst', 'while', 'comparisons'], javascript: ['bst', 'while', 'comparisons'] },
+    concepts: { python: ['bst', 'while', 'comparisons'], javascript: ['bst', 'while', 'comparisons'], php: ['bst', 'while', 'comparisons'] },
     functionName: 'lowestCommonAncestor',
     starters: {
       python: `${TREE_NODE.python}
@@ -606,6 +735,12 @@ def lowestCommonAncestor(root, p, q):
 `,
       javascript: `${TREE_NODE.javascript}
 function lowestCommonAncestor(root, p, q) {
+
+}
+`,
+      php: `<?php
+${TREE_NODE.php}
+function lowestCommonAncestor($root, $p, $q) {
 
 }
 `,

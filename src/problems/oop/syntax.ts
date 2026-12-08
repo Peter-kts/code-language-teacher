@@ -2,14 +2,15 @@ import type { SyntaxSnippet } from '../problems'
 
 // A short syntax example for each object problem, shown under its description: the shape of
 // the code the lesson needs, on a different example (cats, carts, clinics...), so it teaches the
-// syntax without giving away the answer. Both languages for every problem.
+// syntax without giving away the answer. Every language for every problem.
 
+// PHP's title and code are filled in from PHP_SYNTAX, at the bottom.
 const snip = (python: string, javascript: string, pyCode: string, jsCode: string): SyntaxSnippet => ({
-  title: { python, javascript },
-  code: { python: pyCode.trim(), javascript: jsCode.trim() },
+  title: { python, javascript, php: '' },
+  code: { python: pyCode.trim(), javascript: jsCode.trim(), php: '' },
 })
 
-export const OOP_SYNTAX: Record<string, SyntaxSnippet> = {
+const BASE: Record<string, SyntaxSnippet> = {
   'oop-first-class': snip(
     'Syntax for a Python class',
     'Syntax for a JavaScript class',
@@ -881,3 +882,468 @@ obj.method("x")
 `,
   ),
 }
+
+// PHP's examples, on the same cats, carts and clinics. Like the glossary cards, they leave out
+// the opening <?php tag, which the editor's code already has.
+const PHP_SYNTAX: Record<string, [title: string, code: string]> = {
+  'oop-first-class': [
+    'Syntax for a PHP class',
+    `
+class Cat {                            // class Name { starts the blueprint
+    public string $name;               // declare the data each cat keeps
+
+    public function __construct(string $name) {   // runs on new Cat("Tom"); $this is the new cat
+        $this->name = $name;           // save data on this cat
+    }
+
+    public function greet(): string {  // a method: a function inside the class
+        return "hi, I'm " . $this->name;
+    }
+}
+
+$tom = new Cat("Tom");                 // make an object with new
+echo $tom->name, "\\n";                 // read its data with ->
+echo $tom->greet(), "\\n";              // call a method with ->
+`,
+  ],
+  'oop-counter': [
+    'Syntax for a method that changes the object',
+    `
+class Score {
+    public int $points = 0;            // every new Score starts at 0
+
+    public function win(int $n): int {
+        $this->points += $n;           // change this object's data...
+        return $this->points;          // ...and hand back the new value
+    }
+}
+
+$s = new Score();
+$s->win(3);                            // $s->points is now 3, and stays 3
+$s->win(2);                            // returns 5
+`,
+  ],
+  'oop-shared-manifest': [
+    'Syntax: data on the class vs data on each object',
+    `
+class Box {
+    public static array $shared = [];  // static: ONE array, on the class (Box::$shared)
+    public array $own = [];            // a property: a new array for each Box
+}
+
+$a = new Box();
+$b = new Box();
+$a->own[] = "x";                       // only $a's array changes
+Box::$shared[] = "y";                  // every Box sees this one
+`,
+  ],
+  'oop-fix-manifest': [
+    'Syntax for giving each object its own array',
+    `
+class Bag {
+    public array $items = [];          // made fresh every time a Bag is made
+
+    public function __construct(public string $owner) {}   // a promoted property: declared and saved in one go
+
+    public function put(string $item): void {
+        $this->items[] = $item;        // $this->items: this bag's own array
+    }
+}
+`,
+  ],
+  'oop-class-data': [
+    'Syntax for static (class-wide) data',
+    `
+class Player {
+    public static int $joined = 0;     // static: lives on the class, as Player::$joined
+    public int $id;
+
+    public function __construct(public string $name) {
+        self::$joined += 1;            // reach it through the class: self:: inside, Player:: outside
+        $this->id = self::$joined;     // copy the current value onto this player
+    }
+}
+
+new Player("Ada");
+echo Player::$joined, "\\n";            // 1
+`,
+  ],
+  'oop-composition': [
+    'Syntax for an object that holds other objects',
+    `
+class Egg {
+    public function __construct(public string $size) {}
+}
+
+class Carton {
+    public array $eggs = [];                       // will hold Egg objects
+
+    public function __construct(public int $room) {}
+
+    public function add(Egg $egg): void {
+        $this->eggs[] = $egg;                      // store the object itself
+    }
+
+    public function sizes(): array {
+        return array_map(fn($e) => $e->size, $this->eggs);   // ask each egg for its data
+    }
+}
+
+$box = new Carton(6);
+$box->add(new Egg("L"));
+print_r($box->sizes());                            // ["L"]
+`,
+  ],
+  'oop-printing': [
+    'Syntax for __toString() and an equals method',
+    `
+class Point {
+    public function __construct(public int $x, public int $y) {}
+
+    public function __toString(): string {         // used by echo, "$p" and (string) $p
+        return "Point({$this->x}, {$this->y})";
+    }
+
+    public function equals($other): bool {         // === is always "the same object?", so write a method
+        return $other instanceof Point && $this->x === $other->x && $this->y === $other->y;
+    }
+}
+
+echo new Point(1, 2), "\\n";                        // Point(1, 2)
+var_dump((new Point(1, 2))->equals(new Point(1, 2)));   // bool(true)
+`,
+  ],
+  'oop-bank-account': [
+    'Syntax for refusing bad input with throw',
+    `
+class Thermostat {
+    public function __construct(public int $temp = 20) {}   // 20 unless you pass one
+
+    public function set(int $degrees): int {
+        if ($degrees < 5 || $degrees > 30) {                  // check first...
+            throw new InvalidArgumentException("out of range");   // ...stop here: nothing has changed
+        }
+        $this->temp = $degrees;                               // ...then change
+        return $this->temp;
+    }
+}
+`,
+  ],
+  'oop-library': [
+    'Syntax for one class looking after objects of another',
+    `
+class Song {
+    public bool $playing = false;
+
+    public function __construct(public string $title) {}
+}
+
+class Playlist {
+    private array $songs = [];                 // title => Song
+
+    public function add(Song $song): void {
+        $this->songs[$song->title] = $song;
+    }
+
+    public function play(string $title): void {
+        if (!isset($this->songs[$title])) throw new RuntimeException("no song $title");
+        $this->songs[$title]->playing = true;  // change the Song object it holds
+    }
+}
+`,
+  ],
+  'oop-parking-lot': [
+    'Syntax for a keyed array inside an object',
+    `
+class Cloakroom {
+    private array $coats = [];                 // owner => hook number
+
+    public function __construct(public int $hooks) {}
+
+    public function hang(string $owner, int $hook): void {
+        $this->coats[$owner] = $hook;          // add (or replace)
+    }
+
+    public function find(string $owner): ?int {
+        return $this->coats[$owner] ?? null;   // null when it isn't there
+    }
+
+    public function take(string $owner): int {
+        $hook = $this->coats[$owner];
+        unset($this->coats[$owner]);           // remove it
+        return $hook;
+    }
+
+    public function free(): int {
+        return $this->hooks - count($this->coats);
+    }
+}
+`,
+  ],
+  'oop-warehouse': [
+    'Syntax for methods that use each other',
+    `
+class Pantry {
+    private array $jars = [];                         // name => how many
+
+    public function count(string $name): int {
+        return $this->jars[$name] ?? 0;               // 0 if it was never added
+    }
+
+    public function use(string $name): void {
+        if ($this->count($name) === 0) {              // one method calling another: $this->count(...)
+            throw new RuntimeException("no $name left");
+        }
+        $this->jars[$name] -= 1;
+        if ($this->jars[$name] === 0) unset($this->jars[$name]);   // remove the key entirely
+    }
+
+    public function names(): array {
+        $names = array_keys($this->jars);
+        sort($names);                                 // the keys, A to Z (sort changes the array)
+        return $names;
+    }
+}
+`,
+  ],
+  'oop-shapes': [
+    'Syntax for inheritance: extends and parent::',
+    `
+class Animal {
+    public function __construct(public string $name) {}
+
+    public function sound(): string {
+        throw new LogicException("each animal has its own");
+    }
+
+    public function speak(): string {
+        return "{$this->name}: " . $this->sound();   // calls the child's sound()
+    }
+}
+
+class Duck extends Animal {                // a Duck is a kind of Animal
+    public function __construct() {
+        parent::__construct("duck");       // let Animal set things up
+    }
+
+    public function sound(): string {      // override: Duck's own version
+        return "quack";
+    }
+}
+
+echo (new Duck())->speak(), "\\n";          // duck: quack
+`,
+  ],
+  'oop-hotel': [
+    'Syntax for a manager class that hands out ids',
+    `
+class Clinic {
+    private int $nextId = 1;                  // ids 1, 2, 3...
+    private array $visits = [];               // id => ["patient" => ..., "doctor" => ..., "day" => ...]
+
+    public function __construct(private array $doctors) {}
+
+    public function book(string $patient, string $doctor, int $day): int {
+        if (!in_array($doctor, $this->doctors, true)) throw new InvalidArgumentException("no such doctor");
+        $id = $this->nextId++;
+        $this->visits[$id] = ["patient" => $patient, "doctor" => $doctor, "day" => $day];
+        return $id;
+    }
+
+    public function cancel(int $id): void {
+        if (!isset($this->visits[$id])) throw new RuntimeException("no visit $id");
+        unset($this->visits[$id]);
+    }
+}
+`,
+  ],
+  'oop-vending': [
+    'Syntax for state that changes only after every check passes',
+    `
+class Arcade {
+    public int $credits = 0;
+    public array $games = [];                     // name => cost
+
+    public function insert(int $coins): void {
+        if ($coins <= 0) throw new InvalidArgumentException("insert a positive amount");
+        $this->credits += $coins;
+    }
+
+    public function play(string $game): void {
+        if (!isset($this->games[$game])) throw new RuntimeException("no game $game");
+        $cost = $this->games[$game];
+        if ($this->credits < $cost) throw new RuntimeException("not enough credits");   // nothing has changed yet
+        $this->credits -= $cost;                                                       // every check passed: now change
+    }
+}
+`,
+  ],
+  'oop-cart': [
+    'Syntax for a small helper class and default arguments',
+    `
+class Line {
+    public function __construct(public string $name, public int $price, public int $qty) {}
+
+    public function cost(): int {
+        return $this->price * $this->qty;
+    }
+}
+
+class Order {
+    private array $lines = [];                       // name => Line; an array keeps the order you added
+
+    public function add(string $name, int $price, int $qty = 1): void {   // $qty is 1 unless the caller gives one
+        if (isset($this->lines[$name])) $this->lines[$name]->qty += $qty;
+        else $this->lines[$name] = new Line($name, $price, $qty);
+    }
+
+    public function total(): int {
+        $sum = 0;
+        foreach ($this->lines as $line) $sum += $line->cost();
+        return $sum;
+    }
+}
+// Whole cents, rounded down: 15% off 999 is intdiv(999 * 85, 100)
+`,
+  ],
+  'oop-scheduler': [
+    'Syntax for picking the best object from an array',
+    `
+class Job {
+    // $order is 1 for the first job added, then 2...
+    public function __construct(public string $name, public int $priority, public int $order) {}
+}
+
+$jobs = [new Job("a", 1, 1), new Job("b", 5, 2), new Job("c", 5, 3)];
+// keep the current best unless the next one has a strictly higher priority (so the oldest wins ties)
+$best = $jobs[0];
+foreach ($jobs as $job) {
+    if ($job->priority > $best->priority) $best = $job;
+}
+array_splice($jobs, array_search($best, $jobs, true), 1);   // remove it: $best is b
+`,
+  ],
+  'oop-port-1-nouns': [
+    'Syntax for a class skeleton (empty methods)',
+    `
+class Kitchen {
+    public function __construct() {}     // empty braces: a body to fill in later
+    public function cook($order) {}
+}
+
+class Waiter {
+    public function takeOrder($table) {}
+}
+`,
+  ],
+  'oop-port-2-yard': [
+    'Syntax for a data class and a class that stores them by key',
+    `
+class Parcel {
+    public function __construct(public string $label, public int $kg) {}
+}
+
+class Shelf {
+    private array $parcels = [];               // label => Parcel
+
+    public function put(Parcel $parcel): void {
+        if (isset($this->parcels[$parcel->label])) throw new RuntimeException("{$parcel->label} is already here");
+        $this->parcels[$parcel->label] = $parcel;
+    }
+
+    public function labels(): array {
+        $labels = array_keys($this->parcels);
+        sort($labels);                         // the keys, A to Z
+        return $labels;
+    }
+}
+`,
+  ],
+  'oop-port-3-ship': [
+    'Syntax for keeping an array you are given, and optional arguments',
+    `
+class Order {
+    // $extras is [] unless given. PHP copies an array when you assign it,
+    // so $this->dishes is your own copy: the caller's array can change later.
+    public function __construct(public int $table, public string $kind, public array $dishes, public array $extras = []) {
+        if ($kind !== "eat in" && $kind !== "take away") throw new InvalidArgumentException("unknown kind $kind");
+    }
+
+    public function waiting(): array {
+        return array_values(array_filter($this->dishes, fn($d) => !in_array($d, $this->extras, true)));
+    }
+}
+`,
+  ],
+  'oop-port-4-crane': [
+    'Syntax for one object working on two others',
+    `
+class Mover {
+    public int $trips = 0;
+
+    public function move(string $item, Room $source, Room $target): void {
+        if (!in_array($item, $source->items, true)) throw new RuntimeException("$item isn't there");   // check everything first...
+        if ($target->full()) throw new RuntimeException("no room");
+        $source->remove($item);                                                                     // ...then change both
+        $target->add($item);
+        $this->trips += 1;
+    }
+}
+`,
+  ],
+  'oop-port-5-port': [
+    'Syntax for a coordinator that owns its parts',
+    `
+class Restaurant {
+    public Kitchen $kitchen;
+    private array $tables = [];                 // number => Table
+    public array $log = [];
+
+    public function __construct() {
+        $this->kitchen = new Kitchen();         // it makes and keeps its own parts
+    }
+
+    public function seat(Table $table): void {
+        if (isset($this->tables[$table->number])) throw new RuntimeException("table taken");
+        $this->tables[$table->number] = $table;
+        $this->log[] = "seated table {$table->number}";
+    }
+
+    public function serve(int $number): void {
+        $table = $this->tables[$number];        // find it, then let the parts do the work
+        foreach ($table->waiting() as $dish) $this->kitchen->cook($dish);
+    }
+}
+`,
+  ],
+  'oop-port-full': [
+    'Syntax recap: a PHP class',
+    `
+class Name extends ParentClass {          // extends ParentClass only if it inherits
+    public static int $shared = 0;        // class data: one for every object
+    public array $items;                  // object data: one per object
+
+    public function __construct(public int $a, array $items = []) {
+        parent::__construct();            // only if it inherits
+        $this->items = $items;            // an array is copied when assigned
+    }
+
+    public function method($x): int {
+        if ($x === null) throw new InvalidArgumentException("why");   // refuse before changing anything
+        $this->items[] = $x;
+        return count($this->items);
+    }
+}
+
+$obj = new Name(1);
+$obj->method("x");
+`,
+  ],
+}
+
+export const OOP_SYNTAX: Record<string, SyntaxSnippet> = Object.fromEntries(
+  Object.entries(BASE).map(([id, s]) => {
+    const [title, code] = PHP_SYNTAX[id]
+    return [id, { title: { ...(s.title as object), php: title }, code: { ...s.code, php: code.trim() } } as SyntaxSnippet]
+  }),
+)

@@ -16,11 +16,11 @@ const DEBOUNCE_MS = 300
 // The tracer caps steps, but a single slow line (e.g. 10**10**8) can still hang.
 const RUN_TIMEOUT_MS = 5000
 
-// Each language runs in its own worker; both answer with the same messages.
+// Each language runs in its own worker; all answer with the same messages.
 function spawnWorker(language: Language) {
-  return language === 'javascript'
-    ? new Worker(new URL('./js.worker.ts', import.meta.url), { type: 'module' })
-    : new Worker(new URL('./pyodide.worker.ts', import.meta.url), { type: 'module' })
+  if (language === 'javascript') return new Worker(new URL('./js.worker.ts', import.meta.url), { type: 'module' })
+  if (language === 'php') return new Worker(new URL('./php.worker.ts', import.meta.url), { type: 'module' })
+  return new Worker(new URL('./pyodide.worker.ts', import.meta.url), { type: 'module' })
 }
 
 /**
@@ -97,7 +97,7 @@ export function useRunner(request: RunRequest, language: Language, enabled = tru
       window.clearTimeout(timeoutRef.current)
       timeoutRef.current = window.setTimeout(() => {
         if (id !== latestId.current) return
-        // Only a stuck run gets here; Pyodide's first load is covered by 'loading'.
+        // Only a stuck run gets here; Pyodide's (or PHP's) first load is covered by 'loading'.
         if (statusRef.current !== 'running') return
         workerRef.current?.terminate()
         attach(spawnWorker(language), language)

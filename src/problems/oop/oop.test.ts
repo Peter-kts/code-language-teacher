@@ -1,7 +1,10 @@
 import { spawnSync } from 'node:child_process'
 import { parse } from 'acorn'
 import { describe, expect, it } from 'vitest'
+import { Engine } from 'php-parser'
 import { runTests, runTraced } from '../../js/runtime'
+import { nodeEngine } from '../../php/nodeEngine'
+import { runTests as runPhpTests, runTraced as runPhpTraced } from '../../php/runtime'
 import { cardFor } from '../../syntax/cards'
 import type { Language, RunCase, TestResult, TraceResult } from '../../types'
 import { buildObjectScene, isObjectModel } from '../../viz/objects'
@@ -10,8 +13,9 @@ import { CONCEPT_GROUPS, PROBLEMS, runCases } from '../problems'
 import { PY_CONCEPTS } from '../pyConcepts'
 import { OOP_PROBLEMS } from '.'
 
-// Every object problem, in both languages: its starter runs, its tests fail on the starter and
-// pass on the worked answer. Python runs in CPython with the same tracer.py the browser loads.
+// Every object problem, in every language: its starter runs, its tests fail on the starter and
+// pass on the worked answer. Python runs in CPython with the same tracer.py the browser loads,
+// and PHP in the same php-wasm build as the browser's.
 
 type Job = { trace: string } | { code: string; name: string; cases: RunCase[] }
 
@@ -36,7 +40,9 @@ function runPython<T>(jobs: Job[]): T[] {
 
 const builds = OOP_PROBLEMS.filter((p) => p.kind === 'build')
 const failing = (results: TestResult[]) => results.flatMap((r, i) => (r.passed ? [] : [`${i + 1}: ${r.error ?? `got ${r.got}`}`]))
-const LANGUAGES: Language[] = ['python', 'javascript']
+const LANGUAGES: Language[] = ['python', 'javascript', 'php']
+/** PHP's time limit per test case here: CI machines can be slow, and the app keeps its own 2 s. */
+const PHP_SECONDS = 30
 
 describe('object-oriented problems', () => {
   it('have ids of their own, a section, hints, glossary cards, and tests or an explanation', () => {
@@ -81,6 +87,29 @@ describe('object-oriented problems', () => {
     }
   })
 
+  it('have starters and worked answers that run without an error in PHP', async () => {
+    for (const p of OOP_PROBLEMS) {
+      for (const code of [p.starters.php, ...(p.answer ? [p.answer.php] : [])]) {
+        expect(code, p.id).toMatch(/^<\?php\n/)
+        const run = await runPhpTraced(nodeEngine, code)
+        expect(run.ok ? run.error : run.error.message, p.id).toBe(null)
+        expect(run.ok && run.truncated, p.id).toBe(false)
+        // A warning (an undefined variable, say) is a mistake in our code too.
+        if (run.ok) expect(run.console.filter((c) => c.stream !== 'stdout'), p.id).toEqual([])
+      }
+    }
+  }, 120_000)
+
+  it('fail their tests on the starter and pass on the worked answer, in PHP', async () => {
+    for (const p of builds) {
+      const cases = runCases(p.tests, 'php')
+      const before = await runPhpTests(nodeEngine, p.starters.php, p.functionName, cases, undefined, PHP_SECONDS)
+      expect(before.some((r) => !r.passed), p.id).toBe(true)
+      const after = await runPhpTests(nodeEngine, p.answer!.php, p.functionName, cases, undefined, PHP_SECONDS)
+      expect(failing(after), p.id).toEqual([])
+    }
+  }, 120_000)
+
   it('fail their tests on the starter and pass on the worked answer, in Python', () => {
     const cases = (p: (typeof builds)[number]) => runCases(p.tests, 'python')
     const before = runPython<TestResult[]>(builds.map((p) => ({ code: p.starters.python, name: p.functionName, cases: cases(p) })))
@@ -99,26 +128,32 @@ describe('object-oriented problems', () => {
     }
   })
 
-  it('print what the shared manifest explanation says', () => {
+  it('print what the shared manifest explanation says', async () => {
     const p = OOP_PROBLEMS.find((q) => q.id === 'oop-shared-manifest')!
     const [py] = runPython<TraceResult>([{ trace: p.starters.python }])
     const js = runTraced(p.starters.javascript)
     if (!py.ok || !js.ok) throw new Error('did not run')
     expect(py.stdout).toBe("['C1']\nTrue\n[]\n")
     expect(js.stdout).toBe('["C1"]\ntrue\n[]\n')
+    const php = await runPhpTraced(nodeEngine, p.starters.php)
+    if (!php.ok) throw new Error('did not run')
+    expect(php.stdout).toBe('["C1"]\ntrue\n[]\n')
   })
 
-  it('draw the shared manifest as one list on the class, in both languages', () => {
+  it('draw the shared manifest as one list on the class, in every language', async () => {
     const p = OOP_PROBLEMS.find((q) => q.id === 'oop-shared-manifest')!
     const [py] = runPython<TraceResult>([{ trace: p.starters.python }])
     const js = runTraced(p.starters.javascript)
-    for (const run of [py, js]) {
+    const php = await runPhpTraced(nodeEngine, p.starters.php)
+    for (const run of [py, js, php]) {
       if (!run.ok) throw new Error('did not run')
       const last = run.steps[run.steps.length - 1]
       expect(isObjectModel(last)).toBe(true)
       const scene = buildObjectScene(last, undefined)!
-      const atlas = scene.roots.find((r) => r.name === 'atlas')!.value
-      const borealis = scene.roots.find((r) => r.name === 'borealis')!.value
+      // PHP's variables carry their $.
+      const root = (name: string) => scene.roots.find((r) => r.name === name || r.name === '$' + name)!.value
+      const atlas = root('atlas')
+      const borealis = root('borealis')
       if (atlas.kind !== 'object' || borealis.kind !== 'object') throw new Error('not cards')
       // The manifest is listed under "on the class" on both ships, holding C1 on both.
       for (const card of [atlas.card, borealis.card]) {
@@ -128,28 +163,30 @@ describe('object-oriented problems', () => {
       // In Python both ships reach it as their own field, so the second is marked as the first's list.
       if (run === py) expect(borealis.card.classFields[0].value).toMatchObject({ sharedWith: ['atlas.manifest'] })
       // The trucks' loads are their own.
-      const t2 = scene.roots.find((r) => r.name === 't2')!.value
+      const t2 = root('t2')
       if (t2.kind !== 'object') throw new Error('not a card')
       expect(t2.card.classFields).toEqual([])
       expect(t2.card.fields.map((f) => f.name)).toContain('load')
     }
   })
 
-  it('draw the port as boxes inside boxes, with each container once', () => {
+  it('draw the port as boxes inside boxes, with each container once', async () => {
     const p = OOP_PROBLEMS.find((q) => q.id === 'oop-port-5-port')!
     const [py] = runPython<TraceResult>([{ trace: p.answer!.python }])
     const js = runTraced(p.answer!.javascript)
-    for (const run of [py, js]) {
+    const php = await runPhpTraced(nodeEngine, p.answer!.php)
+    for (const run of [py, js, php]) {
       if (!run.ok) throw new Error('did not run')
       const last = run.steps[run.steps.length - 1]
       const scene = buildObjectScene(last, undefined)!
-      const port = scene.roots.find((r) => r.name === 'port')!.value
+      const root = (name: string) => scene.roots.find((r) => r.name === name || r.name === '$' + name)!.value
+      const port = root('port')
       if (port.kind !== 'object') throw new Error('not a card')
       expect(port.card.cls).toBe('Port')
       const yard = port.card.fields.find((f) => f.name === 'yard')!.value
       expect(yard).toMatchObject({ kind: 'object', card: { cls: 'Yard' } })
       // atlas and borealis are also variables: drawn inside the port first, then as chips.
-      const atlas = scene.roots.find((r) => r.name === 'atlas')!.value
+      const atlas = root('atlas')
       expect(atlas.kind === 'seen' || atlas.kind === 'object').toBe(true)
     }
   })
@@ -172,13 +209,16 @@ describe('object-oriented problems', () => {
     }
   })
 
-  it('show a syntax example in both languages, and the examples are valid code', () => {
+  it('show a syntax example in every language, and the examples are valid code', () => {
+    const php = new Engine({ parser: { php8: true, version: '8.4', suppressErrors: false }, ast: { withPositions: false } })
     const python: string[] = []
     for (const p of OOP_PROBLEMS) {
       expect(p.syntax, p.id).toBeDefined()
       const { title, code } = p.syntax!
       expect(typeof title === 'string' ? title : title.python, p.id).toMatch(/^Syntax/)
       expect(() => parse(code.javascript, { ecmaVersion: 'latest', sourceType: 'module' }), p.id).not.toThrow()
+      expect(typeof title === 'string' ? title : title.php, p.id).toMatch(/^Syntax/)
+      expect(() => php.parseCode(`<?php\n${code.php}`, 'syntax.php'), p.id).not.toThrow()
       python.push(code.python)
     }
     const done = spawnSync('python3', ['-c', 'import json, sys\nfor c in json.load(sys.stdin): compile(c, "<syntax>", "exec")'], { input: JSON.stringify(python), encoding: 'utf8' })

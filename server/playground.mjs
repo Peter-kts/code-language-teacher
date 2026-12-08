@@ -11,7 +11,7 @@
 
 /** @typedef {string | number | null} Cell */
 /** @typedef {{ name: string, columns: string, rows: Cell[][] }} SqlTable */
-/** @typedef {{ code: string, tables?: SqlTable[], language?: 'python' | 'javascript' }} PlaygroundState */
+/** @typedef {{ code: string, tables?: SqlTable[], language?: 'python' | 'javascript' | 'php' }} PlaygroundState */
 
 export const MAX_ROWS = 200
 const MAX_CODE = 20000
@@ -24,12 +24,15 @@ const fail = (message) => {
   throw new PlaygroundEditError(message)
 }
 
+const LANGUAGE_NAMES = { python: 'Python', javascript: 'JavaScript', php: 'PHP' }
+const isTraced = (language) => language === 'python' || language === 'javascript' || language === 'php'
+
 /**
  * The tools Claude gets. In SQL the "code" is the query, and the table tools are added.
- * @param {'python' | 'javascript' | 'sql'} subject
+ * @param {'python' | 'javascript' | 'php' | 'sql'} subject
  */
 export function playgroundTools(subject) {
-  const what = subject === 'sql' ? "the learner's SQL query (the editor)" : `the learner's ${subject === 'python' ? 'Python' : 'JavaScript'} code (the editor)`
+  const what = subject === 'sql' ? "the learner's SQL query (the editor)" : `the learner's ${LANGUAGE_NAMES[subject]} code (the editor)`
   const code = [
     {
       name: 'edit_code',
@@ -64,12 +67,13 @@ export function playgroundTools(subject) {
     },
   ]
   if (subject !== 'sql') {
-    const lang = subject === 'python' ? 'Python' : 'JavaScript'
+    const lang = LANGUAGE_NAMES[subject]
+    const cannot = { python: 'tuples or sets', javascript: 'Maps or Sets', php: 'objects' }[subject]
     return [
       ...code,
       {
         name: 'set_data',
-        description: `Give the learner data to practice on: puts \`name = value\` (as a ${lang} literal) in the marked data block at the top of their code, creating the block if needed, or replaces the variable if it is already there. value is any JSON value: a list of records, a nested dict, a matrix, a string... (JSON can't hold ${subject === 'python' ? 'tuples or sets' : 'Maps or Sets'}; write those with edit_code if you need them). Keep it small enough to read: up to about 30 items.`,
+        description: `Give the learner data to practice on: puts \`name = value\` (as a ${lang} literal) in the marked data block at the top of their code, creating the block if needed, or replaces the variable if it is already there. value is any JSON value: a list of records, a nested dict, a matrix, a string... (JSON can't hold ${cannot}; write those with edit_code if you need them). Keep it small enough to read: up to about 30 items.`,
         input_schema: {
           type: 'object',
           properties: { name: { type: 'string' }, value: {} },
@@ -175,11 +179,13 @@ export function applyTool(state, name, input) {
     case 'set_data':
     case 'remove_data': {
       const language = state.language
-      if (language !== 'python' && language !== 'javascript') fail('Data blocks are for Python and JavaScript; in SQL, change the tables.')
+      if (!isTraced(language)) fail('Data blocks are for Python, JavaScript and PHP; in SQL, change the tables.')
       const varName = String(input.name ?? '')
       if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(varName)) fail(`"${varName}" is not a usable variable name.`)
       const block = readDataBlock(state.code, language)
-      const at = block.entries.findIndex((e) => e.name === varName)
+      // PHP's variables are written with a $ in front.
+      const entryName = language === 'php' ? `$${varName}` : varName
+      const at = block.entries.findIndex((e) => e.name === entryName)
       if (name === 'remove_data') {
         if (at < 0) fail(`There is no ${varName} in the data block.`)
         const entries = block.entries.filter((_, i) => i !== at)
@@ -188,8 +194,8 @@ export function applyTool(state, name, input) {
       if (!('value' in input)) fail('value is missing.')
       const literal = formatLiteral(input.value, language)
       if (literal.length > 8000) fail('That data is too big to read: keep it to about 30 items.')
-      const text = `${language === 'python' ? '' : 'const '}${varName} = ${literal}`
-      const entries = at < 0 ? [...block.entries, { name: varName, text }] : block.entries.map((e, i) => (i === at ? { name: varName, text } : e))
+      const text = language === 'php' ? `$${varName} = ${literal};` : `${language === 'python' ? '' : 'const '}${varName} = ${literal}`
+      const entries = at < 0 ? [...block.entries, { name: entryName, text }] : block.entries.map((e, i) => (i === at ? { name: entryName, text } : e))
       const size = Array.isArray(input.value) ? ` (${plural(input.value.length, 'item')})` : ''
       return {
         state: { ...state, code: checkedCode(writeDataBlock(state.code, language, entries)) },
@@ -416,8 +422,20 @@ export function writeDataBlock(code, language, entries) {
   if (start >= 0 && end > start && rest[start] === '') rest = [...rest.slice(0, start), ...rest.slice(start + 1)]
   if (!entries.length) return rest.join('\n')
   const block = [marker(language, DATA_START), ...entries.map((e) => e.text), marker(language, DATA_END), '']
-  const at = start >= 0 && end > start ? start : 0
+  const at = start >= 0 && end > start ? start : codeStart(rest, language)
   return [...rest.slice(0, at), ...block, ...rest.slice(at)].join('\n')
+}
+
+/**
+ * The first line code can go on: line 0, or in PHP the line after the opening `<?php` (anything
+ * before that tag is printed as text, not run).
+ * @param {string[]} lines
+ * @param {string} language
+ */
+export function codeStart(lines, language) {
+  if (language !== 'php') return 0
+  const tag = lines.findIndex((l) => /^\s*<\?php\b/.test(l))
+  return tag >= 0 && lines.slice(0, tag).every((l) => !l.trim()) ? tag + 1 : 0
 }
 
 /** Just the data block's text, or null when the code has none (for saving it across reloads). */
@@ -427,12 +445,13 @@ export function dataBlockText(code, language) {
 }
 
 /**
- * A JSON value written as a Python or JavaScript literal, on one line when it fits and spread over
+ * A JSON value written as a Python, JavaScript or PHP literal, on one line when it fits and spread over
  * several lines (one item per line) when it doesn't, so a list of records reads like a table.
  * @param {unknown} value
- * @param {'python' | 'javascript'} language
+ * @param {'python' | 'javascript' | 'php'} language
  */
 export function formatLiteral(value, language, indent = '', width = 100) {
+  if (language === 'php') return phpLiteral(value, indent, width)
   const py = language === 'python'
   const scalar = (v) => {
     if (v === null || v === undefined) return py ? 'None' : 'null'
@@ -460,6 +479,29 @@ export function formatLiteral(value, language, indent = '', width = 100) {
   if (Array.isArray(value)) return `[\n${value.map((v) => inner + formatLiteral(v, language, inner, width)).join(',\n')},\n${indent}]`
   const pairs = Object.entries(value).map(([k, v]) => `${inner}${key(k)}: ${formatLiteral(v, language, inner + ' '.repeat(key(k).length + 2), width).trimStart()}`)
   return `{\n${pairs.join(',\n')},\n${indent}}`
+}
+
+/** A JSON value as a PHP literal: arrays as `[1, 2]` and `['name' => 'Ada']`, strings in single quotes. */
+function phpLiteral(value, indent = '', width = 100) {
+  const scalar = (v) => {
+    if (v === null || v === undefined) return 'null'
+    if (typeof v === 'boolean') return String(v)
+    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'null'
+    if (typeof v === 'string') return `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
+    return null
+  }
+  const oneLine = (v) => {
+    const s = scalar(v)
+    if (s !== null) return s
+    if (Array.isArray(v)) return `[${v.map(oneLine).join(', ')}]`
+    return `[${Object.entries(v).map(([k, x]) => `${scalar(k)} => ${oneLine(x)}`).join(', ')}]`
+  }
+  const flat = oneLine(value)
+  if (scalar(value) !== null || indent.length + flat.length <= width) return flat
+  const inner = `${indent}    `
+  if (Array.isArray(value)) return `[\n${value.map((v) => inner + phpLiteral(v, inner, width)).join(',\n')},\n${indent}]`
+  const pairs = Object.entries(value).map(([k, v]) => `${inner}${scalar(k)} => ${phpLiteral(v, inner, width).trimStart()}`)
+  return `[\n${pairs.join(',\n')},\n${indent}]`
 }
 
 /** A cell as Claude reads it: NULL, a number, or 'text'. */
@@ -499,7 +541,7 @@ export function describeTables(tables, maxRows = 40, maxChars = 12000) {
 export function readPlayground(raw, code, language) {
   /** @type {PlaygroundState} */
   const state = { code: String(code ?? '').slice(0, MAX_CODE) }
-  if (language === 'python' || language === 'javascript') state.language = language
+  if (isTraced(language)) state.language = language
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.tables)) return state
   const tables = []
   for (const t of raw.tables.slice(0, 20)) {

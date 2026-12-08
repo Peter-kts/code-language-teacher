@@ -120,7 +120,9 @@ function Card({ card, language }: { card: ObjectCard; language: Language }) {
           title={
             language === 'python'
               ? 'Set in the class body, not in __init__: one value that every object of the class shares.'
-              : 'Kept on the class (static) or its prototype, not on this object: one value every object of the class shares.'
+              : language === 'php'
+                ? 'A static property: it lives on the class, not on this object, so every object of the class shares one value.'
+                : 'Kept on the class (static) or its prototype, not on this object: one value every object of the class shares.'
           }
         >
           <div className="obj-class-label">on class {card.cls}: shared by every {card.cls}</div>

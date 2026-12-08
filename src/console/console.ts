@@ -51,13 +51,24 @@ export function rowsLater(entries: ConsoleEntry[], upTo: number): number {
 
 /**
  * The error with the user's calls it went through, each with its code: a Python-style
- * traceback (innermost call last), or a JavaScript-style stack (innermost first).
+ * traceback (innermost call last), a JavaScript-style stack (innermost first), or PHP's
+ * "Uncaught ... Stack trace:" with numbered calls (innermost first).
  * Only the frame rows carry a line number.
  */
 export function tracebackLines(error: CodeError, code: string, language: Language = 'python'): { line: number | null; text: string }[] {
   if (error.kind !== 'runtime') return []
   const source = code.split('\n')
   const frames = error.traceback ?? []
+  if (language === 'php') {
+    return [
+      { line: null, text: `Uncaught ${error.message}` },
+      ...(frames.length ? [{ line: null, text: 'Stack trace:' }] : []),
+      ...[...frames].reverse().flatMap(({ line, func }, i) => [
+        { line, text: `#${i} line ${line}, in ${func === '<module>' ? '{main}' : func}` },
+        ...(source[line - 1]?.trim() ? [{ line: null, text: `      ${source[line - 1].trim()}` }] : []),
+      ]),
+    ]
+  }
   if (language === 'javascript') {
     return [
       { line: null, text: error.message },

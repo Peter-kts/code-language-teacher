@@ -10,7 +10,7 @@ import { PY_CONCEPTS } from './pyConcepts'
 // `concepts` are ids in the JavaScript glossary (src/syntax/jsCards.ts).
 const concept = (p: Omit<Problem, 'starters' | 'track' | 'concepts'> & { starter: string; concepts: string[] }): Problem => {
   const { starter, concepts, ...rest } = p
-  return { ...rest, track: 'js-concepts', concepts: { python: [], javascript: concepts }, starters: { python: '', javascript: starter } }
+  return { ...rest, track: 'js-concepts', concepts: { python: [], javascript: concepts, php: [] }, starters: { python: '', javascript: starter, php: '' } }
 }
 
 /** A typical React-style state object, fresh for each test. */
@@ -301,4 +301,4 @@ console.log(state.user.address.city, next?.user?.address?.city)
 ]
 
 /** Each language's concept track: JavaScript's above, Python's in pyConcepts.ts. */
-export const CONCEPTS: Record<Language, Problem[]> = { javascript: JS_CONCEPTS, python: PY_CONCEPTS }
+export const CONCEPTS: Record<Language, Problem[]> = { javascript: JS_CONCEPTS, python: PY_CONCEPTS, php: [] }

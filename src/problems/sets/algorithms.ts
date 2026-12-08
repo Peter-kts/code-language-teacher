@@ -116,6 +116,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'Sort nums from smallest to largest with bubble sort, and return it. Do not call sorted() or .sort(): the point is to see how sorting works inside.',
         javascript: 'Sort nums from smallest to largest with bubble sort, and return it. Do not call sort(): the point is to see how sorting works inside.',
+        php: 'Sort nums from smallest to largest with bubble sort, and return it. Do not call sort(): the point is to see how sorting works inside.',
       },
       'Bubble sort walks along the numbers comparing each pair of neighbors, and swaps them when the bigger one comes first. After one pass the biggest number has bubbled to the end. Repeat until nothing moves.',
     ],
@@ -124,6 +125,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'Inside the loops, compare nums[i] and nums[i + 1]. If nums[i] is bigger, swap them in one line: nums[i], nums[i + 1] = nums[i + 1], nums[i].',
         javascript: 'Inside the loops, compare nums[i] and nums[i + 1]. If nums[i] is bigger, swap them in one line: [nums[i], nums[i + 1]] = [nums[i + 1], nums[i]].',
+        php: 'Inside the loops, compare nums[i] and nums[i + 1]. If nums[i] is bigger, swap them in one line: [nums[i], nums[i + 1]] = [nums[i + 1], nums[i]].',
       },
       'Each pass puts the biggest number left into its place at the end, so the next pass can stop one sooner. That is why the inner loop only goes up to end.',
       'Extra: keep a flag that says whether this pass swapped anything. If a whole pass swaps nothing, the numbers are sorted and you can stop early.',
@@ -133,7 +135,7 @@ export const ALGORITHMS: Problem[] = [
       space: 'O(1)',
       why: 'There are up to n passes and each compares up to n pairs: about n²/2 comparisons. The swaps happen inside nums itself, so only a few counters are kept.',
     },
-    concepts: { python: ['simple-sorts', 'nested-loops', 'tuples', 'range'], javascript: ['simple-sorts', 'nested-loops', 'destructuring', 'for-count'] },
+    concepts: { python: ['simple-sorts', 'nested-loops', 'tuples', 'range'], javascript: ['simple-sorts', 'nested-loops', 'destructuring', 'for-count'], php: ['simple-sorts', 'nested-loops', 'destructuring', 'for-count'] },
     functionName: 'bubbleSort',
     starters: {
       python: `def bubbleSort(nums):
@@ -149,6 +151,16 @@ export const ALGORITHMS: Problem[] = [
     }
   }
   return nums
+}
+`,
+      php: `<?php
+function bubbleSort($nums) {
+    for ($end = count($nums) - 1; $end > 0; $end--) {
+        for ($i = 0; $i < $end; $i++) {
+            // swap $nums[$i] and $nums[$i + 1] if they are in the wrong order
+        }
+    }
+    return $nums;
 }
 `,
     },
@@ -169,6 +181,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'Sort nums from smallest to largest with selection sort, and return it. Do not call sorted() or .sort().',
         javascript: 'Sort nums from smallest to largest with selection sort, and return it. Do not call sort().',
+        php: 'Sort nums from smallest to largest with selection sort, and return it. Do not call sort().',
       },
       'Selection sort fills the places from the left. For place i, find the smallest number from i to the end, and swap it into place i. Everything to the left of i is then sorted and never moves again.',
     ],
@@ -178,6 +191,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'After that loop, swap the smallest into place: nums[i], nums[smallest] = nums[smallest], nums[i].',
         javascript: 'After that loop, swap the smallest into place: [nums[i], nums[smallest]] = [nums[smallest], nums[i]].',
+        php: 'After that loop, swap the smallest into place: [nums[i], nums[smallest]] = [nums[smallest], nums[i]].',
       },
       'Compare it with bubble sort: selection sort does about the same number of comparisons, but at most one swap per place.',
     ],
@@ -186,7 +200,7 @@ export const ALGORITHMS: Problem[] = [
       space: 'O(1)',
       why: 'For each of the n places it looks through everything still unsorted: n + (n - 1) + ... + 1, about n²/2 looks. It even does all of them when nums is already sorted.',
     },
-    concepts: { python: ['simple-sorts', 'nested-loops', 'running-best', 'tuples'], javascript: ['simple-sorts', 'nested-loops', 'running-best', 'destructuring'] },
+    concepts: { python: ['simple-sorts', 'nested-loops', 'running-best', 'tuples'], javascript: ['simple-sorts', 'nested-loops', 'running-best', 'destructuring'], php: ['simple-sorts', 'nested-loops', 'running-best', 'destructuring'] },
     functionName: 'selectionSort',
     starters: {
       python: `def selectionSort(nums):
@@ -203,6 +217,16 @@ export const ALGORITHMS: Problem[] = [
     // then swap it into place i
   }
   return nums
+}
+`,
+      php: `<?php
+function selectionSort($nums) {
+    for ($i = 0; $i < count($nums); $i++) {
+        $smallest = $i; // index of the smallest number from $i onward
+        // look through the rest for something smaller,
+        // then swap it into place $i
+    }
+    return $nums;
 }
 `,
     },
@@ -223,6 +247,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'Sort nums from smallest to largest with insertion sort, and return it. Do not call sorted() or .sort().',
         javascript: 'Sort nums from smallest to largest with insertion sort, and return it. Do not call sort().',
+        php: 'Sort nums from smallest to largest with insertion sort, and return it. Do not call sort().',
       },
       'Insertion sort works like sorting cards in your hand. The left part is already sorted. Take the next number and slide it left, past every bigger number, until it sits in its place.',
     ],
@@ -232,6 +257,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'The swap: nums[j - 1], nums[j] = nums[j], nums[j - 1], then j -= 1.',
         javascript: 'The swap: [nums[j - 1], nums[j]] = [nums[j], nums[j - 1]], then j--.',
+        php: 'The swap: [nums[j - 1], nums[j]] = [nums[j], nums[j - 1]], then j--.',
       },
       'Try it on numbers that are already sorted, and watch the steps: each number stops at once. That is why insertion sort is the quick one for almost-sorted data.',
     ],
@@ -240,7 +266,7 @@ export const ALGORITHMS: Problem[] = [
       space: 'O(1)',
       why: 'In the worst case (numbers in reverse order) each new number slides all the way to the front: about n²/2 swaps. When nums is already sorted it is only n steps. Bubble sort with the early stop manages that too, but selection sort never does.',
     },
-    concepts: { python: ['simple-sorts', 'while', 'tuples', 'off-by-one'], javascript: ['simple-sorts', 'while', 'destructuring', 'off-by-one'] },
+    concepts: { python: ['simple-sorts', 'while', 'tuples', 'off-by-one'], javascript: ['simple-sorts', 'while', 'destructuring', 'off-by-one'], php: ['simple-sorts', 'while', 'destructuring', 'off-by-one'] },
     functionName: 'insertionSort',
     starters: {
       python: `def insertionSort(nums):
@@ -255,6 +281,15 @@ export const ALGORITHMS: Problem[] = [
     // while the number before j is bigger, swap them and move j left
   }
   return nums
+}
+`,
+      php: `<?php
+function insertionSort($nums) {
+    for ($i = 1; $i < count($nums); $i++) {
+        $j = $i;
+        // while the number before $j is bigger, swap them and move $j left
+    }
+    return $nums;
 }
 `,
     },
@@ -275,6 +310,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'Return the numbers of nums sorted from smallest to largest, using merge sort. Do not call sorted() or .sort().',
         javascript: 'Return the numbers of nums sorted from smallest to largest, using merge sort. Do not call sort().',
+        php: 'Return the numbers of nums sorted from smallest to largest, using merge sort. Do not call sort().',
       },
       'Merge sort splits the numbers in half, sorts each half with merge sort itself, and then merges the two sorted halves into one, the way Merge Two Sorted Arrays does.',
     ],
@@ -284,6 +320,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'Faster: a list of 0 or 1 numbers is already sorted, so return it. Otherwise split at mid = len(nums) // 2 and call mergeSort on nums[:mid] and on nums[mid:].',
         javascript: 'Faster: an array of 0 or 1 numbers is already sorted, so return it. Otherwise split at mid = Math.floor(nums.length / 2) and call mergeSort on nums.slice(0, mid) and on nums.slice(mid).',
+        php: 'Faster: an array of 0 or 1 numbers is already sorted, so return it. Otherwise split at $mid = intdiv(count($nums), 2) and call mergeSort on array_slice($nums, 0, $mid) and on array_slice($nums, $mid).',
       },
       'Then merge the two sorted halves with two pointers, i and j: take the smaller of left[i] and right[j] each time, and add whatever is left over at the end.',
     ],
@@ -293,16 +330,22 @@ export const ALGORITHMS: Problem[] = [
       why: {
         python: 'Halving n numbers down to single numbers takes log n levels, and the merges on each level touch all n numbers once: n · log n. The halves and the merged lists need room for n numbers.',
         javascript: 'Halving n numbers down to single numbers takes log n levels, and the merges on each level touch all n numbers once: n · log n. The halves and the merged arrays need room for n numbers.',
+        php: 'Halving n numbers down to single numbers takes log n levels, and the merges on each level touch all n numbers once: n · log n. The halves and the merged arrays need room for n numbers.',
       },
     },
     speed: SPEED.mergeSort,
-    concepts: { python: ['divide-and-conquer', 'recursion', 'two-pointers', 'slicing'], javascript: ['divide-and-conquer', 'recursion', 'two-pointers', 'slicing'] },
+    concepts: { python: ['divide-and-conquer', 'recursion', 'two-pointers', 'slicing'], javascript: ['divide-and-conquer', 'recursion', 'two-pointers', 'slicing'], php: ['divide-and-conquer', 'recursion', 'two-pointers', 'slicing'] },
     functionName: 'mergeSort',
     starters: {
       python: `def mergeSort(nums):
     pass
 `,
       javascript: `function mergeSort(nums) {
+
+}
+`,
+      php: `<?php
+function mergeSort($nums) {
 
 }
 `,
@@ -324,6 +367,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'Return the numbers of nums sorted from smallest to largest, using quicksort. Do not call sorted() or .sort().',
         javascript: 'Return the numbers of nums sorted from smallest to largest, using quicksort. Do not call sort().',
+        php: 'Return the numbers of nums sorted from smallest to largest, using quicksort. Do not call sort().',
       },
       'Quicksort picks one number, the pivot, and splits the rest into the numbers smaller than it and the numbers bigger than it. Then it sorts each side with quicksort itself, and puts smaller, pivot, bigger together.',
     ],
@@ -333,10 +377,12 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'Faster: if nums has 0 or 1 numbers, return it. Otherwise take pivot = nums[len(nums) // 2] and build three lists: less, equal and greater than the pivot. A list comprehension makes each one a line.',
         javascript: 'Faster: if nums has 0 or 1 numbers, return it. Otherwise take pivot = nums[Math.floor(nums.length / 2)] and build three arrays: less, equal and greater than the pivot. filter makes each one a line.',
+        php: 'Faster: if nums has 0 or 1 numbers, return it. Otherwise take $pivot = $nums[intdiv(count($nums), 2)] and build three arrays: less, equal and greater than the pivot. A foreach that adds each number to one of the three does it.',
       },
       {
         python: 'Return quickSort(less) + equal + quickSort(greater). Keeping the equal ones apart matters: with many repeats, they would otherwise land on one side again and again.',
         javascript: 'Return [...quickSort(less), ...equal, ...quickSort(greater)]. Keeping the equal ones apart matters: with many repeats, they would otherwise land on one side again and again.',
+        php: 'Return array_merge(quickSort($less), $equal, quickSort($greater)). Keeping the equal ones apart matters: with many repeats, they would otherwise land on one side again and again.',
       },
       'Why the middle number? On numbers that are already sorted, the first number is the smallest, so one side gets everything and quicksort slows to O(n²). The middle (or a random pick) avoids that.',
     ],
@@ -346,16 +392,22 @@ export const ALGORITHMS: Problem[] = [
       why: {
         python: 'A good pivot splits the numbers roughly in half, so there are about log n levels, and each level looks at all n numbers once. A bad pivot every time would make it O(n²). The less, equal and greater lists take O(n) room; quicksort done in place, swapping inside nums, needs only O(log n) for the calls.',
         javascript: 'A good pivot splits the numbers roughly in half, so there are about log n levels, and each level looks at all n numbers once. A bad pivot every time would make it O(n²). The less, equal and greater arrays take O(n) room; quicksort done in place, swapping inside nums, needs only O(log n) for the calls.',
+        php: 'A good pivot splits the numbers roughly in half, so there are about log n levels, and each level looks at all n numbers once. A bad pivot every time would make it O(n²). The less, equal and greater arrays take O(n) room; quicksort done in place, swapping inside nums, needs only O(log n) for the calls.',
       },
     },
     speed: SPEED.quickSort,
-    concepts: { python: ['divide-and-conquer', 'recursion', 'list-comprehension'], javascript: ['divide-and-conquer', 'recursion', 'map-filter', 'spread'] },
+    concepts: { python: ['divide-and-conquer', 'recursion', 'list-comprehension'], javascript: ['divide-and-conquer', 'recursion', 'map-filter', 'spread'], php: ['divide-and-conquer', 'recursion', 'map-filter', 'spread'] },
     functionName: 'quickSort',
     starters: {
       python: `def quickSort(nums):
     pass
 `,
       javascript: `function quickSort(nums) {
+
+}
+`,
+      php: `<?php
+function quickSort($nums) {
 
 }
 `,
@@ -378,6 +430,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'Do not call sorted() or .sort(). Aim for one pass with O(1) extra memory.',
         javascript: 'Do not call sort(). Aim for one pass with O(1) extra memory.',
+        php: 'Do not call sort(). Aim for one pass with O(1) extra memory.',
       },
     ],
     constraints: ['nums has 1 to 5,000 numbers', 'nums[i] is 0, 1 or 2'],
@@ -393,13 +446,18 @@ export const ALGORITHMS: Problem[] = [
       why: 'Every step either moves mid right or high left, so after n steps they meet. Only three pointers are kept, and the swaps happen inside nums.',
     },
     speed: SPEED.sortColors,
-    concepts: { python: ['two-pointers', 'counting', 'tuples', 'simple-sorts'], javascript: ['two-pointers', 'counting', 'destructuring', 'simple-sorts'] },
+    concepts: { python: ['two-pointers', 'counting', 'tuples', 'simple-sorts'], javascript: ['two-pointers', 'counting', 'destructuring', 'simple-sorts'], php: ['two-pointers', 'counting', 'destructuring', 'simple-sorts'] },
     functionName: 'sortColors',
     starters: {
       python: `def sortColors(nums):
     pass
 `,
       javascript: `function sortColors(nums) {
+
+}
+`,
+      php: `<?php
+function sortColors($nums) {
 
 }
 `,
@@ -433,7 +491,7 @@ export const ALGORITHMS: Problem[] = [
       why: 'Each look throws away half of what is left, like plain binary search. Only lo, hi and mid are kept.',
     },
     speed: SPEED.searchInsert,
-    concepts: { python: ['binary-search-boundary', 'binary-search', 'while'], javascript: ['binary-search-boundary', 'binary-search', 'while'] },
+    concepts: { python: ['binary-search-boundary', 'binary-search', 'while'], javascript: ['binary-search-boundary', 'binary-search', 'while'], php: ['binary-search-boundary', 'binary-search', 'while'] },
     functionName: 'searchInsert',
     starters: {
       python: `def searchInsert(nums, target):
@@ -453,6 +511,18 @@ export const ALGORITHMS: Problem[] = [
     break
   }
   return lo
+}
+`,
+      php: `<?php
+function searchInsert($nums, $target) {
+    $lo = 0;
+    $hi = count($nums); // the answer is somewhere from $lo to $hi
+    while ($lo < $hi) {
+        $mid = intdiv($lo + $hi, 2);
+        // move $lo up or $hi down
+        break;
+    }
+    return $lo;
 }
 `,
     },
@@ -486,13 +556,18 @@ export const ALGORITHMS: Problem[] = [
       why: 'Two binary searches, each throwing away half of what is left with every look: about 2 · log n looks however many copies there are.',
     },
     speed: SPEED.searchRange,
-    concepts: { python: ['binary-search-boundary', 'binary-search', 'functions'], javascript: ['binary-search-boundary', 'binary-search', 'functions'] },
+    concepts: { python: ['binary-search-boundary', 'binary-search', 'functions'], javascript: ['binary-search-boundary', 'binary-search', 'functions'], php: ['binary-search-boundary', 'binary-search', 'functions'] },
     functionName: 'searchRange',
     starters: {
       python: `def searchRange(nums, target):
     pass
 `,
       javascript: `function searchRange(nums, target) {
+
+}
+`,
+      php: `<?php
+function searchRange($nums, $target) {
 
 }
 `,
@@ -528,13 +603,18 @@ export const ALGORITHMS: Problem[] = [
       why: 'Each look throws away half of what is left. Only lo, hi and mid are kept.',
     },
     speed: SPEED.findMin,
-    concepts: { python: ['binary-search-boundary', 'binary-search', 'min-max-sum'], javascript: ['binary-search-boundary', 'binary-search', 'min-max-sum'] },
+    concepts: { python: ['binary-search-boundary', 'binary-search', 'min-max-sum'], javascript: ['binary-search-boundary', 'binary-search', 'min-max-sum'], php: ['binary-search-boundary', 'binary-search', 'min-max-sum'] },
     functionName: 'findMin',
     starters: {
       python: `def findMin(nums):
     pass
 `,
       javascript: `function findMin(nums) {
+
+}
+`,
+      php: `<?php
+function findMin($nums) {
 
 }
 `,
@@ -557,11 +637,19 @@ export const ALGORITHMS: Problem[] = [
       'Return the smallest whole number k that lets her finish every pile within h hours.',
       'For piles [3, 6, 7, 11] and h = 8 the answer is 4: the piles take 1 + 2 + 2 + 3 = 8 hours.',
     ],
-    constraints: ['piles has 1 to 10⁴ piles, and piles.length ≤ h ≤ 10⁹', '1 ≤ piles[i] ≤ 10⁹'],
+    constraints: [
+      {
+        python: 'piles has 1 to 10⁴ piles, and len(piles) ≤ h ≤ 10⁹',
+        javascript: 'piles has 1 to 10⁴ piles, and piles.length ≤ h ≤ 10⁹',
+        php: 'piles has 1 to 10⁴ piles, and count($piles) ≤ h ≤ 10⁹',
+      },
+      '1 ≤ piles[i] ≤ 10⁹',
+    ],
     hints: [
       {
         python: 'Simplest: try k = 1, 2, 3, ... and return the first k that is fast enough. A pile of p bananas takes p / k hours, rounded up: (p + k - 1) // k. With piles of a million bananas that can mean hundreds of thousands of tries.',
         javascript: 'Simplest: try k = 1, 2, 3, ... and return the first k that is fast enough. A pile of p bananas takes p / k hours, rounded up: Math.ceil(p / k). With piles of a million bananas that can mean hundreds of thousands of tries.',
+        php: 'Simplest: try k = 1, 2, 3, ... and return the first k that is fast enough. A pile of p bananas takes p / k hours, rounded up: intdiv($p + $k - 1, $k). With piles of a million bananas that can mean hundreds of thousands of tries.',
       },
       'Faster: "fast enough" flips only once. Every k below the answer is too slow, and every k from the answer up works. That is a boundary, so binary search for it over the speeds themselves, not over piles.',
       'The answer is between 1 and the biggest pile (at that speed every pile takes one hour). If speed mid is fast enough, the answer is mid or lower: hi = mid. If not: lo = mid + 1.',
@@ -573,13 +661,18 @@ export const ALGORITHMS: Problem[] = [
       why: 'n is the number of piles and m the biggest pile. Binary search over the speeds 1 to m takes about log m tries, and each try adds up the hours for all n piles. A billion bananas is only about 30 tries.',
     },
     speed: SPEED.minEatingSpeed,
-    concepts: { python: ['binary-search-boundary', 'binary-search', 'math', 'min-max-sum'], javascript: ['binary-search-boundary', 'binary-search', 'math', 'min-max-sum'] },
+    concepts: { python: ['binary-search-boundary', 'binary-search', 'math', 'min-max-sum'], javascript: ['binary-search-boundary', 'binary-search', 'math', 'min-max-sum'], php: ['binary-search-boundary', 'binary-search', 'math', 'min-max-sum'] },
     functionName: 'minEatingSpeed',
     starters: {
       python: `def minEatingSpeed(piles, h):
     pass
 `,
       javascript: `function minEatingSpeed(piles, h) {
+
+}
+`,
+      php: `<?php
+function minEatingSpeed($piles, $h) {
 
 }
 `,
@@ -609,6 +702,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'best[i] = min(best[i - 1] + cost[i - 1], best[i - 2] + cost[i - 2]). The top is stair len(cost), one past the last.',
         javascript: 'best[i] = Math.min(best[i - 1] + cost[i - 1], best[i - 2] + cost[i - 2]). The top is stair cost.length, one past the last.',
+        php: '$best[$i] = min($best[$i - 1] + $cost[$i - 1], $best[$i - 2] + $cost[$i - 2]). The top is stair count($cost), one past the last.',
       },
     ],
     complexity: {
@@ -617,10 +711,11 @@ export const ALGORITHMS: Problem[] = [
       why: {
         python: 'Each stair is worked out once from the two below it. The best list holds n + 1 numbers. Keeping only the last two in variables would make the space O(1).',
         javascript: 'Each stair is worked out once from the two below it. The best array holds n + 1 numbers. Keeping only the last two in variables would make the space O(1).',
+        php: 'Each stair is worked out once from the two below it. The best array holds n + 1 numbers. Keeping only the last two in variables would make the space O(1).',
       },
     },
     speed: SPEED.minCostClimbingStairs,
-    concepts: { python: ['dp-1d', 'recursion', 'memoization', 'min-max-sum'], javascript: ['dp-1d', 'recursion', 'memoization', 'min-max-sum'] },
+    concepts: { python: ['dp-1d', 'recursion', 'memoization', 'min-max-sum'], javascript: ['dp-1d', 'recursion', 'memoization', 'min-max-sum'], php: ['dp-1d', 'recursion', 'memoization', 'min-max-sum'] },
     functionName: 'minCostClimbingStairs',
     starters: {
       python: `def minCostClimbingStairs(cost):
@@ -635,6 +730,15 @@ export const ALGORITHMS: Problem[] = [
     best.push(0) // replace 0: the least it costs to reach stair i
   }
   return best[cost.length]
+}
+`,
+      php: `<?php
+function minCostClimbingStairs($cost) {
+    $best = [0, 0]; // reaching stair 0 or stair 1 is free
+    for ($i = 2; $i <= count($cost); $i++) {
+        $best[] = 0; // replace 0: the least it costs to reach stair $i
+    }
+    return $best[count($cost)];
 }
 `,
     },
@@ -662,6 +766,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'For each i, look at every j before it. If nums[j] < nums[i], the run ending at j can be continued: best[i] = max(best[i], best[j] + 1). The answer is the biggest best[i].',
         javascript: 'For each i, look at every j before it. If nums[j] < nums[i], the run ending at j can be continued: best[i] = Math.max(best[i], best[j] + 1). The answer is the biggest best[i].',
+        php: 'For each i, look at every j before it. If $nums[$j] < $nums[$i], the run ending at j can be continued: $best[$i] = max($best[$i], $best[$j] + 1). The answer is the biggest $best[$i].',
       },
       'Extra, for later: keeping the smallest possible last number of a run of each length, and placing each number with binary search, makes it O(n log n).',
     ],
@@ -671,16 +776,22 @@ export const ALGORITHMS: Problem[] = [
       why: {
         python: 'Each of the n numbers looks back at every number before it: about n²/2 looks. The best list holds one number per position. (The binary search version in the last hint is O(n log n).)',
         javascript: 'Each of the n numbers looks back at every number before it: about n²/2 looks. The best array holds one number per position. (The binary search version in the last hint is O(n log n).)',
+        php: 'Each of the n numbers looks back at every number before it: about n²/2 looks. The best array holds one number per position. (The binary search version in the last hint is O(n log n).)',
       },
     },
     speed: SPEED.lengthOfLIS,
-    concepts: { python: ['dp-1d', 'nested-loops', 'recursion', 'min-max-sum'], javascript: ['dp-1d', 'nested-loops', 'recursion', 'min-max-sum'] },
+    concepts: { python: ['dp-1d', 'nested-loops', 'recursion', 'min-max-sum'], javascript: ['dp-1d', 'nested-loops', 'recursion', 'min-max-sum'], php: ['dp-1d', 'nested-loops', 'recursion', 'min-max-sum'] },
     functionName: 'lengthOfLIS',
     starters: {
       python: `def lengthOfLIS(nums):
     pass
 `,
       javascript: `function lengthOfLIS(nums) {
+
+}
+`,
+      php: `<?php
+function lengthOfLIS($nums) {
 
 }
 `,
@@ -708,10 +819,12 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'Faster: the only thing that matters is where the next piece starts. Let ok[i] say whether the first i letters can be cut into words. ok[0] is True: no letters need no words.',
         javascript: 'Faster: the only thing that matters is where the next piece starts. Let ok[i] say whether the first i letters can be cut into words. ok[0] is true: no letters need no words.',
+        php: 'Faster: the only thing that matters is where the next piece starts. Let ok[i] say whether the first i letters can be cut into words. ok[0] is true: no letters need no words.',
       },
       {
         python: 'ok[i] is True when some j < i has ok[j] True and s[j:i] is a word. Put the words in a set so each check is quick. The answer is ok[len(s)].',
         javascript: 'ok[i] is true when some j < i has ok[j] true and s.slice(j, i) is a word. Put the words in a Set so each check is quick. The answer is ok[s.length].',
+        php: '$ok[$i] is true when some j < i has $ok[$j] true and substr($s, $j, $i - $j) is a word. Make the words the keys of an array (array_flip($wordDict)) so each check is a quick isset. The answer is $ok[strlen($s)].',
       },
     ],
     complexity: {
@@ -720,16 +833,22 @@ export const ALGORITHMS: Problem[] = [
       why: {
         python: 'n is the length of s. Every pair of start j and end i is checked once: about n²/2 checks, each one slice and one set lookup. (Cutting a slice also copies its letters, so strictly it is a little more, but words are short.) The ok list and the set are the extra memory.',
         javascript: 'n is the length of s. Every pair of start j and end i is checked once: about n²/2 checks, each one slice and one Set lookup. (Cutting a slice also copies its letters, so strictly it is a little more, but words are short.) The ok array and the Set are the extra memory.',
+        php: 'n is the length of s. Every pair of start j and end i is checked once: about n²/2 checks, each one substr and one isset lookup. (Cutting a substring also copies its letters, so strictly it is a little more, but words are short.) The $ok array and the word keys are the extra memory.',
       },
     },
     speed: SPEED.wordBreak,
-    concepts: { python: ['dp-1d', 'slicing', 'sets', 'memoization'], javascript: ['dp-1d', 'slicing', 'sets', 'memoization'] },
+    concepts: { python: ['dp-1d', 'slicing', 'sets', 'memoization'], javascript: ['dp-1d', 'slicing', 'sets', 'memoization'], php: ['dp-1d', 'slicing', 'sets', 'memoization'] },
     functionName: 'wordBreak',
     starters: {
       python: `def wordBreak(s, wordDict):
     pass
 `,
       javascript: `function wordBreak(s, wordDict) {
+
+}
+`,
+      php: `<?php
+function wordBreak($s, $wordDict) {
 
 }
 `,
@@ -759,6 +878,7 @@ export const ALGORITHMS: Problem[] = [
       {
         python: 'A list can of True and False for the sums 0 to half does it. For each number n, walk s from half down to n: if can[s - n], set can[s] = True. Going down stops one number from being used twice. (A set of reachable sums works too.)',
         javascript: 'An array can of true and false for the sums 0 to half does it. For each number n, walk s from half down to n: if can[s - n], set can[s] = true. Going down stops one number from being used twice. (A Set of reachable sums works too.)',
+        php: 'An array $can of true and false for the sums 0 to half does it. For each number n, walk s from half down to n: if $can[$s - $n], set $can[$s] = true. Going down stops one number from being used twice.',
       },
     ],
     complexity: {
@@ -768,16 +888,22 @@ export const ALGORITHMS: Problem[] = [
       why: {
         python: 'n is how many numbers there are and s is half the total. Each number walks once over the sums 0 to s. Only one row of True and False is kept. This is the 0/1 knapsack: a table of numbers by sums, squeezed into one row.',
         javascript: 'n is how many numbers there are and s is half the total. Each number walks once over the sums 0 to s. Only one row of true and false is kept. This is the 0/1 knapsack: a table of numbers by sums, squeezed into one row.',
+        php: 'n is how many numbers there are and s is half the total. Each number walks once over the sums 0 to s. Only one row of true and false is kept. This is the 0/1 knapsack: a table of numbers by sums, squeezed into one row.',
       },
     },
     speed: SPEED.canPartition,
-    concepts: { python: ['subset-sum', 'dp-table', 'recursion', 'sets'], javascript: ['subset-sum', 'dp-table', 'recursion', 'sets'] },
+    concepts: { python: ['subset-sum', 'dp-table', 'recursion', 'sets'], javascript: ['subset-sum', 'dp-table', 'recursion', 'sets'], php: ['subset-sum', 'dp-table', 'recursion', 'sets'] },
     functionName: 'canPartition',
     starters: {
       python: `def canPartition(nums):
     pass
 `,
       javascript: `function canPartition(nums) {
+
+}
+`,
+      php: `<?php
+function canPartition($nums) {
 
 }
 `,

@@ -48,7 +48,7 @@ export function ConsolePanel({ entries, error, code, language, current, isLast, 
       <div className="console-body" ref={bodyRef} role="log" aria-label="Console output">
         {rows.length === 0 && traceback.length === 0 && (
           <p className="console-empty">
-            {entries.length ? 'Nothing printed yet at this step.' : `Use ${language === 'python' ? 'print()' : 'console.log()'} to log here.`}
+            {entries.length ? 'Nothing printed yet at this step.' : `Use ${{ python: 'print()', javascript: 'console.log()', php: 'echo' }[language]} to log here.`}
           </p>
         )}
         {rows.map((row, i) => (

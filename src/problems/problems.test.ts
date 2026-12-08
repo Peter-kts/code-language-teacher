@@ -14,6 +14,8 @@ describe('problems', () => {
       expect(p.tests.length, p.id).toBeGreaterThan(0)
       expect(p.starters.python, p.id).toContain(`def ${p.functionName}(`)
       expect(p.starters.javascript, p.id).toContain(`function ${p.functionName}(`)
+      expect(p.starters.php, p.id).toMatch(/^<\?php\n/)
+      expect(p.starters.php, p.id).toContain(`function ${p.functionName}(`)
     }
   })
 
@@ -50,6 +52,7 @@ describe('problems', () => {
         const after = (code: string, head: string) => lines(code.slice(code.indexOf(head)))
         expect(after(p.starters.python, `def ${p.functionName}(`).length, p.id).toBeLessThanOrEqual(2)
         expect(after(p.starters.javascript, `function ${p.functionName}(`).length, p.id).toBeLessThanOrEqual(2)
+        expect(after(p.starters.php, `function ${p.functionName}(`).length, p.id).toBeLessThanOrEqual(2)
       }
     }
   })
@@ -64,6 +67,7 @@ describe('problems', () => {
     for (const p of PROBLEMS) {
       expect(p.concepts.python.length, p.id).toBeGreaterThan(0)
       expect(p.concepts.javascript.length, p.id).toBeGreaterThan(0)
+      expect(p.concepts.php.length, p.id).toBeGreaterThan(0)
     }
     for (const p of JS_CONCEPTS) expect(p.concepts.javascript.length, p.id).toBeGreaterThan(0)
     for (const p of PY_CONCEPTS) expect(p.concepts.python.length, p.id).toBeGreaterThan(0)
@@ -73,10 +77,12 @@ describe('problems', () => {
     // Python words that would mislead in JavaScript, and the other way round.
     const python = /\b(True|False|None|dict|elif|append|tuple)\b|(?<!linked )\blists?\b|(?<!\.)\b(sorted|max|len)\(| \/\/ /
     const javascript = /\b(true|false|null|undefined|Map|push|Math)\b|===/
+    const php = /\b(True|False|None|elif|tuple|undefined|Map|Set|Math|Infinity|const)\b|\b(len|sorted)\(|\.(push|length|slice|has|get)\b|\.sort\(/
     for (const p of PROBLEMS) {
       for (const text of [...p.statement, ...p.hints, ...(p.constraints ?? []), ...(p.complexity ? [p.complexity.why] : [])]) {
         expect(say(text, 'javascript'), p.id).not.toMatch(python)
         expect(say(text, 'python'), p.id).not.toMatch(javascript)
+        expect(say(text, 'php'), p.id).not.toMatch(php)
       }
     }
   })

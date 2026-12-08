@@ -90,6 +90,7 @@ export const GRAPHS: Problem[] = [
       {
         python: 'image is a grid of numbers (a list of rows, each a list of numbers), where each number is a color. You are given a starting cell image[sr][sc] and a new color.',
         javascript: 'image is a grid of numbers (an array of rows, each an array of numbers), where each number is a color. You are given a starting cell image[sr][sc] and a new color.',
+        php: 'image is a grid of numbers (an array of rows, each an array of numbers), where each number is a color. You are given a starting cell image[sr][sc] and a new color.',
       },
       'Paint the starting cell with color, and also every cell connected to it through cells of the same starting color, moving up, down, left or right (not diagonally). Return the changed image.',
     ],
@@ -105,7 +106,7 @@ export const GRAPHS: Problem[] = [
       extra: ['O(m·n)'],
       why: 'm is the number of rows and n the number of columns. Each cell is painted at most once and checked from at most four neighbors. The chain of calls can be as deep as the number of cells painted.',
     },
-    concepts: { python: ['grid-dfs', 'recursion', 'lists'], javascript: ['grid-dfs', 'recursion', 'lists'] },
+    concepts: { python: ['grid-dfs', 'recursion', 'lists'], javascript: ['grid-dfs', 'recursion', 'lists'], php: ['grid-dfs', 'recursion', 'lists'] },
     functionName: 'floodFill',
     starters: {
       python: `def floodFill(image, sr, sc, color):
@@ -132,6 +133,21 @@ export const GRAPHS: Problem[] = [
 
   fill(sr, sc)
   return image
+}
+`,
+      php: `<?php
+function floodFill($image, $sr, $sc, $color) {
+    $start = $image[$sr][$sc];
+    if ($start === $color) return $image;
+
+    // & lets fill() change $image itself, not a copy (PHP copies arrays on write)
+    $fill = function ($r, $c) use (&$fill, &$image, $start, $color) {
+        // stop if ($r, $c) is off the grid or not the start color,
+        // otherwise paint it and fill its four neighbors
+    };
+
+    $fill($sr, $sc);
+    return $image;
 }
 `,
     },
@@ -165,13 +181,18 @@ export const GRAPHS: Problem[] = [
       why: 'm is the number of rows and n the number of columns. The scan looks at every cell once, and each land cell is sunk once. Sinking one big island can go as deep as its size, which can be the whole grid.',
     },
     speed: islandsSpeed,
-    concepts: { python: ['grid-dfs', 'nested-loops', 'recursion'], javascript: ['grid-dfs', 'nested-loops', 'recursion'] },
+    concepts: { python: ['grid-dfs', 'nested-loops', 'recursion'], javascript: ['grid-dfs', 'nested-loops', 'recursion'], php: ['grid-dfs', 'nested-loops', 'recursion'] },
     functionName: 'numIslands',
     starters: {
       python: `def numIslands(grid):
     pass
 `,
       javascript: `function numIslands(grid) {
+
+}
+`,
+      php: `<?php
+function numIslands($grid) {
 
 }
 `,
@@ -205,6 +226,7 @@ export const GRAPHS: Problem[] = [
       {
         python: 'Faster: put every rotten orange into a queue (a deque) at the start, and count the fresh ones. This is a breadth-first search that starts from many places at once.',
         javascript: 'Faster: put every rotten orange into a queue (an array works) at the start, and count the fresh ones. This is a breadth-first search that starts from many places at once.',
+        php: 'Faster: put every rotten orange into a queue (an array works) at the start, and count the fresh ones. This is a breadth-first search that starts from many places at once.',
       },
       'Work one minute at a time: take exactly the oranges that are in the queue now, rot their fresh neighbors, and add those to the queue. One round is one minute.',
       'Stop when the queue is empty or nothing fresh is left. Return the minutes if the fresh count is 0, otherwise -1. Count a minute only for a round that rotted something.',
@@ -215,13 +237,18 @@ export const GRAPHS: Problem[] = [
       extra: ['O(m·n)'],
       why: 'm is the number of rows and n the number of columns. Each orange joins the queue once and checks its four neighbors once. The queue can hold most of the grid at the same time.',
     },
-    concepts: { python: ['bfs', 'deque', 'nested-loops'], javascript: ['bfs', 'deque', 'nested-loops'] },
+    concepts: { python: ['bfs', 'deque', 'nested-loops'], javascript: ['bfs', 'deque', 'nested-loops'], php: ['bfs', 'deque', 'nested-loops'] },
     functionName: 'orangesRotting',
     starters: {
       python: `def orangesRotting(grid):
     pass
 `,
       javascript: `function orangesRotting(grid) {
+
+}
+`,
+      php: `<?php
+function orangesRotting($grid) {
 
 }
 `,
@@ -245,6 +272,7 @@ export const GRAPHS: Problem[] = [
       {
         python: 'Return True if you can take every course, and False otherwise.',
         javascript: 'Return true if you can take every course, and false otherwise.',
+        php: 'Return true if you can take every course, and false otherwise.',
       },
     ],
     constraints: ['1 ≤ numCourses ≤ 2000', 'prerequisites has 0 to 5000 pairs', '0 ≤ a, b < numCourses', 'Every pair is different.'],
@@ -253,6 +281,7 @@ export const GRAPHS: Problem[] = [
       {
         python: 'Faster: read the pairs once to build a graph. For each course b, keep a list of the courses that need it, and count how many prerequisites each course is still waiting for.',
         javascript: 'Faster: read the pairs once to build a graph. For each course b, keep an array of the courses that need it, and count how many prerequisites each course is still waiting for.',
+        php: 'Faster: read the pairs once to build a graph. For each course b, keep an array of the courses that need it, and count how many prerequisites each course is still waiting for.',
       },
       'Start a queue with every course that waits for nothing. Each time you take a course, lower the count of every course that needs it; any course whose count reaches 0 joins the queue.',
       'You can finish exactly when the number of courses you took equals numCourses. A course that never got taken is stuck in a cycle.',
@@ -264,13 +293,18 @@ export const GRAPHS: Problem[] = [
       why: 'V is numCourses and E the number of pairs. Each pair is read once to build the graph and followed once when its course is taken. The graph stores every pair, plus one count per course.',
     },
     speed: courseSpeed,
-    concepts: { python: ['graph-adjacency', 'topological-sort', 'deque'], javascript: ['graph-adjacency', 'topological-sort', 'deque'] },
+    concepts: { python: ['graph-adjacency', 'topological-sort', 'deque'], javascript: ['graph-adjacency', 'topological-sort', 'deque'], php: ['graph-adjacency', 'topological-sort', 'deque'] },
     functionName: 'canFinish',
     starters: {
       python: `def canFinish(numCourses, prerequisites):
     pass
 `,
       javascript: `function canFinish(numCourses, prerequisites) {
+
+}
+`,
+      php: `<?php
+function canFinish($numCourses, $prerequisites) {
 
 }
 `,
@@ -300,6 +334,7 @@ export const GRAPHS: Problem[] = [
       {
         python: 'Save a copy (current[:]), not current itself, because you keep changing current afterwards. After trying with nums[i], pop it off again so the next choice starts clean.',
         javascript: 'Save a copy ([...current]), not current itself, because you keep changing current afterwards. After trying with nums[i], pop it off again so the next choice starts clean.',
+        php: "Save the array itself ($out[] = $current): PHP copies arrays on assignment, so later changes to $current don't touch the saved one. After trying with $nums[$i], array_pop($current) so the next choice starts clean.",
       },
     ],
     complexity: {
@@ -308,13 +343,18 @@ export const GRAPHS: Problem[] = [
       extra: ['O(n·2ⁿ)'],
       why: 'There are 2ⁿ subsets, and copying each one takes up to n steps. Besides the answer, only current and the chain of calls are kept, each at most n deep.',
     },
-    concepts: { python: ['backtracking', 'recursion', 'lists'], javascript: ['backtracking', 'recursion', 'lists'] },
+    concepts: { python: ['backtracking', 'recursion', 'lists'], javascript: ['backtracking', 'recursion', 'lists'], php: ['backtracking', 'recursion', 'lists'] },
     functionName: 'subsets',
     starters: {
       python: `def subsets(nums):
     pass
 `,
       javascript: `function subsets(nums) {
+
+}
+`,
+      php: `<?php
+function subsets($nums) {
 
 }
 `,
@@ -340,6 +380,7 @@ export const GRAPHS: Problem[] = [
       {
         python: 'Keep current and a set of the numbers already in it. When current holds all n numbers, save a copy.',
         javascript: 'Keep current and a Set of the numbers already in it. When current holds all n numbers, save a copy.',
+        php: 'Keep $current and an array $used whose keys are the numbers already in it. When $current holds all n numbers, save it.',
       },
       'After the recursive call comes back, undo your choice: take the number off current and mark it unused, so the next choice starts clean. That undo step is what backtracking means.',
     ],
@@ -349,13 +390,18 @@ export const GRAPHS: Problem[] = [
       extra: ['O(n · n!)'],
       why: 'There are n! orderings (n × (n - 1) × ... × 1), and copying each one takes n steps. Besides the answer, current, the used numbers and the chain of calls are each at most n long.',
     },
-    concepts: { python: ['backtracking', 'recursion', 'sets'], javascript: ['backtracking', 'recursion', 'sets'] },
+    concepts: { python: ['backtracking', 'recursion', 'sets'], javascript: ['backtracking', 'recursion', 'sets'], php: ['backtracking', 'recursion', 'sets'] },
     functionName: 'permute',
     starters: {
       python: `def permute(nums):
     pass
 `,
       javascript: `function permute(nums) {
+
+}
+`,
+      php: `<?php
+function permute($nums) {
 
 }
 `,
@@ -388,13 +434,18 @@ export const GRAPHS: Problem[] = [
       extra: ['O(n^(t/m))', 'O(t/m)'],
       why: 'n is the number of candidates, t the target and m the smallest candidate. A combination holds at most t / m numbers, and at each of those steps you can branch n ways. current and the chain of calls are at most t / m deep.',
     },
-    concepts: { python: ['backtracking', 'recursion', 'sort-first'], javascript: ['backtracking', 'recursion', 'sort-first'] },
+    concepts: { python: ['backtracking', 'recursion', 'sort-first'], javascript: ['backtracking', 'recursion', 'sort-first'], php: ['backtracking', 'recursion', 'sort-first'] },
     functionName: 'combinationSum',
     starters: {
       python: `def combinationSum(candidates, target):
     pass
 `,
       javascript: `function combinationSum(candidates, target) {
+
+}
+`,
+      php: `<?php
+function combinationSum($candidates, $target) {
 
 }
 `,
