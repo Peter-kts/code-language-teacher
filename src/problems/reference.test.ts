@@ -7,7 +7,8 @@ import { REFERENCES } from './reference'
 
 // Every problem is checked in both languages: its worked answer passes every case and the
 // speed test, its slow answer runs out of steps, and its starters run without an error.
-// Python runs in CPython with the same tracer.py the browser loads into Pyodide.
+// Python runs in CPython with the same tracer.py the browser loads into Pyodide. The
+// heavier checks get a minute each, since CI runs the test files side by side.
 
 const cases = (p: Problem, language: Language = 'javascript'): RunCase[] => (p.speed ? [...runCases(p.tests, language), p.speed] : runCases(p.tests, language))
 
@@ -48,20 +49,20 @@ describe('reference answers', () => {
       expect(ref, p.id).toBeDefined()
       if (p.speed) expect(ref.slow, `${p.id} has a speed test, so it needs a slow answer`).toBeDefined()
     }
-  })
+  }, 60_000)
 
   it('pass every case and the speed test in JavaScript', () => {
     for (const p of PROBLEMS) {
       expect(failures(p, runTests(REFERENCES[p.id].javascript, p.functionName, cases(p), p.io))).toEqual([])
     }
-  })
+  }, 60_000)
 
   it('pass every case and the speed test in Python', () => {
     const results = runPython<TestResult[]>(
       PROBLEMS.map((p) => ({ code: REFERENCES[p.id].python, name: p.functionName, cases: cases(p), io: p.io })),
     )
     expect(PROBLEMS.flatMap((p, i) => failures(p, results[i]))).toEqual([])
-  })
+  }, 60_000)
 
   it('run out of steps when slow, in both languages, while still answering the small cases', () => {
     const slow = PROBLEMS.filter((p) => p.speed)
@@ -76,7 +77,7 @@ describe('reference answers', () => {
         expect(results[p.tests.length].error ?? '', `${p.id} (${language}): the slow answer should be too slow`).toMatch(/^too slow/)
       }
     })
-  })
+  }, 60_000)
 
   it('leave the fast answer plenty of room under the step budget', () => {
     // A fast answer written a little differently (more lines per pass) should still pass.
@@ -87,7 +88,7 @@ describe('reference answers', () => {
       const js = runTests(REFERENCES[p.id].javascript, p.functionName, [p.speed!], p.io)[0]
       for (const r of [js, py[i][0]]) expect(r.steps! * 2, `${p.id}: ${r.steps} of ${p.speed!.maxSteps} steps`).toBeLessThanOrEqual(p.speed!.maxSteps)
     })
-  })
+  }, 60_000)
 })
 
 describe('starters', () => {
@@ -100,5 +101,5 @@ describe('starters', () => {
       PROBLEMS.map((p) => ({ code: p.starters.python, name: p.functionName, call: { name: p.functionName, args: p.tests[0].args }, io: p.io })),
     )
     PROBLEMS.forEach((p, i) => expect(py[i].ok && py[i].error, `${p.id} (python)`).toBe(null))
-  })
+  }, 60_000)
 })
