@@ -701,16 +701,18 @@ export default function App() {
                 className={conceptOpen ? 'problem-select concept-select active' : 'problem-select concept-select'}
                 value={conceptOpen ? problem.id : ''}
                 onChange={(e) => openProblem(e.target.value)}
-                aria-label={language === 'python' ? 'Python concept' : 'JavaScript concept'}
+                aria-label={`${LANGUAGE_NAME[language]} concept`}
                 title={
                   language === 'python'
                     ? 'How Python itself behaves, and the built-ins interviews ask you to write yourself'
-                    : 'How JavaScript itself behaves: closures, references, array methods'
+                    : language === 'php'
+                      ? 'How PHP itself behaves: == vs ===, references, closures, array keys, and the helpers interviews ask you to write'
+                      : 'How JavaScript itself behaves: closures, references, array methods'
                 }
               >
                 {!conceptOpen && (
                   <option value="" disabled>
-                    {language === 'python' ? 'Python' : 'JS'} concepts ({CONCEPTS[language].length})
+                    {language === 'javascript' ? 'JS' : LANGUAGE_NAME[language]} concepts ({CONCEPTS[language].length})
                   </option>
                 )}
                 <ConceptOptions problems={CONCEPTS[language]} solved={solutions[language]} />

@@ -1,5 +1,6 @@
 import type { Language } from '../types'
 import type { Problem } from './problems'
+import { PHP_CONCEPTS } from './phpConcepts'
 import { PY_CONCEPTS } from './pyConcepts'
 
 // JavaScript concept problems: how the language itself behaves, rather than an algorithm.
@@ -301,4 +302,4 @@ console.log(state.user.address.city, next?.user?.address?.city)
 ]
 
 /** Each language's concept track: JavaScript's above, Python's in pyConcepts.ts. */
-export const CONCEPTS: Record<Language, Problem[]> = { javascript: JS_CONCEPTS, python: PY_CONCEPTS, php: [] }
+export const CONCEPTS: Record<Language, Problem[]> = { javascript: JS_CONCEPTS, python: PY_CONCEPTS, php: PHP_CONCEPTS }
