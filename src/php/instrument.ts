@@ -157,6 +157,9 @@ function widenParens(n: Node, source: string) {
       // `(new A())->m()`: the call (and its statement) starts at the widened bracket too.
       if (n.loc && v.loc && v.loc.start.offset < n.loc.start.offset) {
         if (source.slice(v.loc.start.offset, n.loc.start.offset).trim() === '(') n.loc = { ...n.loc, start: v.loc.start }
+        // `$a instanceof B && $c`: php-parser starts the && at the operator. A binary
+        // expression starts where its left side does.
+        else if (n.kind === 'bin' && key === 'left') n.loc = { ...n.loc, start: v.loc.start }
       }
     }
   }

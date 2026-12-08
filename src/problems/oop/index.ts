@@ -1,14 +1,17 @@
 import type { Language } from '../../types'
 import type { ConceptGroup, Difficulty, Problem, TestCase, Text } from '../problems'
+import { phpRun } from './phpRun'
 import { OOP_SYNTAX } from './syntax'
 
 // The object-oriented track: from a first class up to a design interview question (a port
 // that loads and unloads container ships). Unlike the concept tracks, every problem exists in
-// both languages. Like them, the code runs as a whole (example lines included), so the
+// every language. Like them, the code runs as a whole (example lines included), so the
 // visualizer draws the objects as cards, and the tests use `run` code: a function body that
 // makes objects, calls methods and returns what it saw. Plan: /mnt/project-files/plans/oop-section.md
 //
-// Starters and worked answers are real .py and .js files in ./code, loaded as text.
+// Starters and worked answers are real .py, .js and .php files in ./code, loaded as text.
+// The tests' code is written in Python and JavaScript; PHP's is made from the JavaScript by
+// phpRun (see there), except for the few checks that pass their own.
 
 const files = import.meta.glob<string>('./code/**/*', { query: '?raw', import: 'default', eager: true })
 
@@ -18,11 +21,15 @@ const file = (name: string): string => {
   if (text === undefined) throw new Error(`oop: no file code/${name}`)
   return text
 }
-// PHP versions come in the next step (the Objects picker is hidden in PHP until then).
-const both = (name: string): Record<Language, string> => ({ python: file(`${name}.py`), javascript: file(`${name}.js`), php: '' })
+const both = (name: string): Record<Language, string> => ({ python: file(`${name}.py`), javascript: file(`${name}.js`), php: file(`${name}.php`) })
 
 /** A check written for each language: a function body that returns what to compare. */
-const check = (name: string, python: string, javascript: string, expected: unknown): TestCase => ({ name, args: [], run: { python, javascript, php: '' }, expected })
+const check = (name: string, python: string, javascript: string, expected: unknown, php = phpRun(javascript)): TestCase => ({
+  name,
+  args: [],
+  run: { python, javascript, php },
+  expected,
+})
 
 /**
  * A check that something is refused: runs `setup`, tries `act`, and gives back "error" or
@@ -39,10 +46,11 @@ const refused = (
     `${python.setup}\ntry:\n    ${python.act}\n    err = "no error"\nexcept Exception:\n    err = "error"\n${python.then ?? 'return err'}`,
     `${javascript.setup}\nlet err = "no error"\ntry {\n  ${javascript.act}\n} catch (e) {\n  err = "error"\n}\n${javascript.then ?? 'return err'}`,
     expected,
+    `${phpRun(javascript.setup)}\n$err = "no error";\ntry {\n    ${phpRun(javascript.act)}\n} catch (Throwable $e) {\n    $err = "error";\n}\n${phpRun(javascript.then ?? 'return err')}`.trimStart(),
   )
 
 type OopInput = Omit<Problem, 'track' | 'starters' | 'answer' | 'concepts' | 'functionName' | 'group' | 'difficulty'> & {
-  /** The classes the tests use, comma-separated (the same names in both languages). */
+  /** The classes the tests use, comma-separated (the same names in every language). */
   classes: string
   starters: Record<Language, string>
   answer?: Record<Language, string>
@@ -58,14 +66,14 @@ const easy = make('oop-easy', 'Easy')
 const medium = make('oop-medium', 'Medium')
 const port = make('oop-port', 'Medium')
 
-/** A Python and a JavaScript version of a sentence (camelCase names, true and null...). */
-const t = (python: string, javascript: string): Text => ({ python, javascript, php: '' })
+/** A Python, a JavaScript and a PHP version of a sentence (camelCase names, $this->, true and null...). */
+const t = (python: string, javascript: string, php: string): Text => ({ python, javascript, php })
 
 // ---------- The port capstone's pieces, built up one step at a time ----------
 
 type Piece = 'container' | 'yard' | 'ship' | 'crane' | 'port'
 const ext = { python: 'py', javascript: 'js', php: 'php' } as const
-/** Blank lines between classes: two in Python (its style guide), one in JavaScript. */
+/** Blank lines between classes: two in Python (its style guide), one in JavaScript and PHP. */
 const gap = { python: '\n\n\n', javascript: '\n\n', php: '\n\n' } as const
 const mark = { python: '#', javascript: '//', php: '//' } as const
 /** Lines switched off as comments, for the learner to switch back on (Ctrl+/) once their class exists. */
@@ -82,20 +90,16 @@ const commentOut = (code: string, language: Language) =>
 const portCode = (language: Language, given: Piece[], stub: string | null, example: string) => {
   const pieces = given.map((p) => file(`port/${p}.${ext[language]}`).trimEnd())
   const lines = file(`port/${example}.example.${ext[language]}`)
-  if (!stub) return pieces.join(gap[language]) + '\n' + lines
+  // The pieces are kept without PHP's opening tag, so they can be put together in any order.
+  const open = language === 'php' ? '<?php\n' : ''
+  if (!stub) return open + pieces.join(gap[language]) + '\n' + lines
   const tryIt = `${mark[language]} Try it: once your class is written, select these lines and press Ctrl+/ to switch them on.`
-  return [...pieces, file(`port/${stub}.stub.${ext[language]}`).trimEnd()].join(gap[language]) + gap[language] + '\n' + tryIt + '\n' + commentOut(lines, language) + '\n'
+  return open + [...pieces, file(`port/${stub}.stub.${ext[language]}`).trimEnd()].join(gap[language]) + gap[language] + '\n' + tryIt + '\n' + commentOut(lines, language) + '\n'
 }
-const portStep = (given: Piece[], stub: string, example: string): Record<Language, string> => ({
-  python: portCode('python', given, stub, example),
-  javascript: portCode('javascript', given, stub, example),
-  php: '',
-})
-const portAnswer = (upTo: Piece[], example: string): Record<Language, string> => ({
-  python: portCode('python', upTo, null, example),
-  javascript: portCode('javascript', upTo, null, example),
-  php: '',
-})
+const LANGUAGES: Language[] = ['python', 'javascript', 'php']
+const perLanguage = (make: (language: Language) => string) => Object.fromEntries(LANGUAGES.map((l) => [l, make(l)])) as Record<Language, string>
+const portStep = (given: Piece[], stub: string, example: string) => perLanguage((l) => portCode(l, given, stub, example))
+const portAnswer = (upTo: Piece[], example: string) => perLanguage((l) => portCode(l, upTo, null, example))
 
 /** Run code that sets up a port with an unloading ship Atlas (C1, C2) and a loading ship Borealis (C2). */
 const PY_TWO_SHIPS =
@@ -190,11 +194,12 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-first-class',
     title: 'Your First Class',
     classes: 'Dog',
-    concepts: { python: ['class-syntax', 'instances', 'constructor'], javascript: ['class-syntax', 'instances', 'constructor'], php: [] },
+    concepts: { python: ['class-syntax', 'instances', 'constructor'], javascript: ['class-syntax', 'instances', 'constructor'], php: ['class-syntax', 'instances', 'constructor'] },
     statement: [
       'A class is a blueprint, and each object made from it is one thing built from that blueprint, with its own data. Dog is the blueprint; Rex and Fido are two dogs.',
       t(
         'Write the Dog class: Dog("Rex") makes a dog whose name is "Rex", and its speak() method returns "Rex says woof".',
+        'Write the Dog class: new Dog("Rex") makes a dog whose name is "Rex", and its speak() method returns "Rex says woof".',
         'Write the Dog class: new Dog("Rex") makes a dog whose name is "Rex", and its speak() method returns "Rex says woof".',
       ),
       'Run it and watch the visualizer: each dog is a card, and the name you save shows up inside it.',
@@ -203,9 +208,10 @@ export const OOP_PROBLEMS: Problem[] = [
       t(
         '__init__ runs when you write Dog("Rex"). Its first parameter, self, is the new dog being set up.',
         'The constructor runs when you write new Dog("Rex"). Inside it, this is the new dog being set up.',
+        'The constructor, __construct, runs when you write new Dog("Rex"). Inside it, $this is the new dog being set up.',
       ),
-      t('self.name = name saves the name on this dog, so other methods can read self.name.', 'this.name = name saves the name on this dog, so other methods can read this.name.'),
-      t('return f"{self.name} says woof"', 'return `${this.name} says woof`'),
+      t('self.name = name saves the name on this dog, so other methods can read self.name.', 'this.name = name saves the name on this dog, so other methods can read this.name.', '$this->name = $name saves the name on this dog, so other methods can read $this->name.'),
+      t('return f"{self.name} says woof"', 'return `${this.name} says woof`', 'return "{$this->name} says woof";'),
     ],
     starters: both('first-class.starter'),
     answer: both('first-class.answer'),
@@ -213,6 +219,7 @@ export const OOP_PROBLEMS: Problem[] = [
       t(
         'Data that belongs to one dog goes on self in __init__. Methods read it back through self, which is why every method takes self first: Python passes the dog you called it on.',
         'Data that belongs to one dog goes on this in the constructor. Methods read it back through this: the dog you called the method on.',
+        'Data that belongs to one dog goes on $this in the constructor. Methods read it back through $this: the dog you called the method on.',
       ),
     ],
     tests: [
@@ -230,15 +237,15 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-counter',
     title: 'Methods That Change the Object',
     classes: 'Counter',
-    concepts: { python: ['methods', 'attributes', 'constructor'], javascript: ['methods', 'attributes', 'constructor'], php: [] },
+    concepts: { python: ['methods', 'attributes', 'constructor'], javascript: ['methods', 'attributes', 'constructor'], php: ['methods', 'attributes', 'constructor'] },
     statement: [
       'Objects remember. A method can change the object it was called on, and the change is still there the next time you look. That remembered data is the object\'s state.',
       'Write Counter: count starts at 0. increment() adds 1 and returns the new count, add(n) adds n and returns the new count, and reset() puts it back to 0.',
       'Step through the example and watch the green field: that is the line changing the object.',
     ],
     hints: [
-      t('In __init__, self.count = 0.', 'In the constructor, this.count = 0.'),
-      t('self.count += 1, then return self.count.', 'this.count += 1, then return this.count.'),
+      t('In __init__, self.count = 0.', 'In the constructor, this.count = 0.', 'Declare public int $count = 0; (or set $this->count = 0 in the constructor).'),
+      t('self.count += 1, then return self.count.', 'this.count += 1, then return this.count.', '$this->count += 1, then return $this->count.'),
       'Two counters are two objects, each with its own count, so changing one leaves the other alone.',
     ],
     starters: both('counter.starter'),
@@ -261,29 +268,33 @@ export const OOP_PROBLEMS: Problem[] = [
     title: 'The Shared Manifest',
     classes: '',
     kind: 'predict',
-    concepts: { python: ['instance-vs-class', 'mutable-default'], javascript: ['instance-vs-class', 'references-vs-copies'], php: [] },
+    concepts: { python: ['instance-vs-class', 'mutable-default'], javascript: ['instance-vs-class', 'references-vs-copies'], php: ['instance-vs-class', 'references-vs-copies'] },
     statement: [
       t(
         'This is the starter from the port interview question: class Ship: manifest = []. Guess the three lines it prints, one per line, then check your guess and step through.',
         'The port interview question started with a Python class that kept one manifest on the class. Here is the same mistake in JavaScript, next to a class that gets it right. Guess the three lines it prints, one per line, then check your guess and step through.',
+        'The port interview question started with a Python class that kept one manifest on the class. Here is the same mistake in PHP, next to a class that gets it right. Guess the three lines it prints, one per line, then check your guess and step through.',
       ),
-      t("Write lists the way print does, like ['a'] and True.", 'Write arrays the way console.log does, like ["a"] and true.'),
+      t("Write lists the way print does, like ['a'] and True.", 'Write arrays the way console.log does, like ["a"] and true.', 'Write arrays the way json_encode does, like ["a"] and true.'),
     ],
     hints: [
       t(
         'manifest = [] sits in the class body, not in __init__. That line runs once, when Python reads the class.',
         'static manifest = [] belongs to the class Ship itself, not to each ship. Ship.manifest is one array.',
+        'public static array $manifest = [] belongs to the class Ship itself, not to each ship. self::$manifest is one array.',
       ),
-      t('self.load = [] in __init__ runs every time a Truck is made.', 'load = [] without static is a class field: it runs again for every new Truck.'),
+      t('self.load = [] in __init__ runs every time a Truck is made.', 'load = [] without static is a class field: it runs again for every new Truck.', 'public array $load = [] without static is a default for each object: every new Truck starts with its own empty array.'),
     ],
     explain: [
       t(
         'manifest = [] in the class body makes ONE list that belongs to the class. self.manifest finds it there, because the ship has no manifest of its own, so Atlas and Borealis append to and read the very same list. That is why Borealis shows C1, and why is says True: one list, two names.',
         'static manifest = [] makes ONE array that belongs to the class, and both ships push to and read Ship.manifest. That is why Borealis shows C1, and === says true: one array.',
+        'static $manifest = [] makes ONE array that belongs to the class, and both ships add to and read self::$manifest. That is why Borealis shows C1. === says true too, though for arrays PHP\'s === compares the contents, so two separate arrays holding the same codes would also be ===.',
       ),
       t(
         'self.load = [] inside __init__ runs once per truck, so each truck gets a new empty list: t2.load is still []. That is the fix for the interview starter: make the manifest in __init__.',
         'load = [] without static is a class field, and class fields run once per object, like lines at the top of the constructor. So each truck gets its own empty array and t2.load is still []. Careful: in Python the same-looking line in a class body would be shared.',
+        'public array $load = [] without static is a default for each object, so each truck gets its own empty array and $t2->load is still []. PHP also copies an array when you assign it, so two variables never share one array by accident: in PHP it is objects that get shared.',
       ),
       'The visualizer shows data kept on the class in its own amber section of each card, and marks the two names of one list with a link.',
     ],
@@ -294,14 +305,14 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-fix-manifest',
     title: 'Fix the Shared Manifest',
     classes: 'Ship',
-    concepts: { python: ['instance-vs-class', 'constructor'], javascript: ['instance-vs-class', 'constructor'], php: [] },
+    concepts: { python: ['instance-vs-class', 'constructor'], javascript: ['instance-vs-class', 'constructor'], php: ['instance-vs-class', 'constructor'] },
     statement: [
       'Every Ship here shares one manifest, so loading one ship loads them all. Fix it so each ship has a manifest of its own, reached as ship.manifest.',
       'add(container) puts a container code on this ship\'s manifest, and count() says how many it has.',
     ],
     hints: [
-      t('Data each object needs its own copy of is made in __init__, on self.', 'Data each object needs its own copy of is made in the constructor, on this.'),
-      t('Move the list into __init__ as self.manifest = [] and delete the class-level line.', 'Drop static and use this.manifest, made in the constructor (or as a plain class field: manifest = []).'),
+      t('Data each object needs its own copy of is made in __init__, on self.', 'Data each object needs its own copy of is made in the constructor, on this.', 'Data each object needs its own copy of is a normal (not static) property, reached through $this.'),
+      t('Move the list into __init__ as self.manifest = [] and delete the class-level line.', 'Drop static and use this.manifest, made in the constructor (or as a plain class field: manifest = []).', 'Drop static: declare public array $manifest = [], and use $this->manifest instead of self::$manifest.'),
     ],
     starters: both('fix-manifest.starter'),
     answer: both('fix-manifest.answer'),
@@ -309,6 +320,7 @@ export const OOP_PROBLEMS: Problem[] = [
       t(
         'Rule of thumb: anything that differs from one object to the next is made in __init__ and stored on self. The class body is for things that really are the same for every object, like a constant.',
         'Rule of thumb: anything that differs from one object to the next is made in the constructor and stored on this. static is for things that really belong to the class as a whole, like a count of how many were made.',
+        'Rule of thumb: anything that differs from one object to the next is a normal property, on $this. static is for things that really belong to the class as a whole, like a count of how many were made.',
       ),
     ],
     tests: [
@@ -331,20 +343,22 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-class-data',
     title: 'Class Data on Purpose',
     classes: 'Ship',
-    concepts: { python: ['instance-vs-class'], javascript: ['instance-vs-class'], php: [] },
+    concepts: { python: ['instance-vs-class'], javascript: ['instance-vs-class'], php: ['instance-vs-class'] },
     statement: [
       'Sometimes one value really should be shared by every object: how many ships have been built, say. That belongs on the class.',
       t(
         'Ship.built counts the ships made so far. Each new ship adds 1 to it and gets its own number: the first ship made is number 1, the next 2, and so on.',
         'Ship.built (a static field) counts the ships made so far. Each new ship adds 1 to it and gets its own number: the first ship made is number 1, the next 2, and so on.',
+        'Ship::$built (a static property) counts the ships made so far. Each new ship adds 1 to it and gets its own number: the first ship made is number 1, the next 2, and so on.',
       ),
     ],
     hints: [
       t(
         'Write Ship.built += 1, not self.built += 1. The second one reads the class\'s number but saves the result on this ship, as a new number of its own.',
         'Write Ship.built += 1. this.built would be a new field on this one ship.',
+        'Write self::$built += 1 (or Ship::$built += 1). $this->built would be a property of this one ship.',
       ),
-      t('Then self.number = Ship.built.', 'Then this.number = Ship.built.'),
+      t('Then self.number = Ship.built.', 'Then this.number = Ship.built.', 'Then $this->number = self::$built.'),
     ],
     starters: both('class-data.starter'),
     answer: both('class-data.answer'),
@@ -352,6 +366,7 @@ export const OOP_PROBLEMS: Problem[] = [
       t(
         'self.x reads the object first and the class second, but self.x = ... always writes on the object. That is why the shared list in the interview starter "worked" with append (it changes the class\'s list) but self.built += 1 would not (it writes a new number on the ship).',
         'In JavaScript a static field is only reachable through the class name, Ship.built, so there is no mixing it up with this.built by accident.',
+        'In PHP a static property is reached through the class with ::, as self::$built or Ship::$built, so there is no mixing it up with $this->built by accident.',
       ),
     ],
     tests: [
@@ -372,6 +387,7 @@ export const OOP_PROBLEMS: Problem[] = [
         'a = Ship("A")\nreturn ["built" in vars(Ship), "built" in vars(a)]',
         'const a = new Ship("A")\nreturn [Object.hasOwn(Ship, "built"), Object.hasOwn(a, "built")]',
         [true, false],
+        '$a = new Ship("A");\nreturn [property_exists(Ship::class, "built") && (new ReflectionProperty(Ship::class, "built"))->isStatic(), array_key_exists("built", get_object_vars($a))];',
       ),
     ],
   }),
@@ -379,17 +395,18 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-composition',
     title: 'Objects Inside Objects',
     classes: 'Container,Truck',
-    concepts: { python: ['composition', 'classes'], javascript: ['composition', 'classes'], php: [] },
+    concepts: { python: ['composition', 'classes'], javascript: ['composition', 'classes'], php: ['composition', 'classes'] },
     statement: [
       'A truck has containers. When one object holds others like this, it is called composition: you build bigger things out of smaller objects, the way a ship holds a manifest and a port holds a yard.',
       t(
         'Truck(capacity) keeps a list of Container objects. total_weight() adds up their weights. load(container) adds it and returns True if the total stays within capacity, and otherwise changes nothing and returns False. codes() lists the codes on board, in loading order.',
         'new Truck(capacity) keeps an array of Container objects. totalWeight() adds up their weights. load(container) adds it and returns true if the total stays within capacity, and otherwise changes nothing and returns false. codes() lists the codes on board, in loading order.',
+        'new Truck($capacity) keeps an array of Container objects. totalWeight() adds up their weights. load($container) adds it and returns true if the total stays within capacity, and otherwise changes nothing and returns false. codes() lists the codes on board, in loading order.',
       ),
     ],
     hints: [
-      t('sum(c.weight for c in self.containers)', 'this.containers.reduce((sum, c) => sum + c.weight, 0)'),
-      t('Check first: if self.total_weight() + container.weight > self.capacity, return False before appending.', 'Check first: if this.totalWeight() + container.weight > this.capacity, return false before pushing.'),
+      t('sum(c.weight for c in self.containers)', 'this.containers.reduce((sum, c) => sum + c.weight, 0)', 'array_sum(array_map(fn($c) => $c->weight, $this->containers))'),
+      t('Check first: if self.total_weight() + container.weight > self.capacity, return False before appending.', 'Check first: if this.totalWeight() + container.weight > this.capacity, return false before pushing.', 'Check first: if $this->totalWeight() + $container->weight > $this->capacity, return false before adding it.'),
       'The truck asks each container for its weight, rather than keeping a copy of the numbers: one place holds each fact.',
     ],
     starters: both('composition.starter'),
@@ -422,27 +439,29 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-printing',
     title: 'Printing and Comparing Objects',
     classes: 'Container',
-    concepts: { python: ['dunder-methods', 'is-vs-equals', 'isinstance'], javascript: ['to-string', 'references-vs-copies', 'isinstance'], php: [] },
+    concepts: { python: ['dunder-methods', 'is-vs-equals', 'isinstance'], javascript: ['to-string', 'references-vs-copies', 'isinstance'], php: ['to-string', 'references-vs-copies', 'isinstance'] },
     statement: [
       t(
         'By default an object prints as something like <__main__.Container object at 0x10...>, and two containers with the same code are not ==, because == falls back to "is it the very same object?".',
         'By default an object turns into the text "[object Object]", and two containers with the same code are not ===, because === asks "is it the very same object?".',
+        'By default an object can\'t be turned into text at all (echo gives an Error), and two containers with the same code are not ===, because === on objects asks "is it the very same object?".',
       ),
       t(
         'Give Container a __repr__ so it prints as Container(C1, 10t), and an __eq__ so two containers with the same code are ==.',
         'Give Container a toString() so it turns into the text Container(C1, 10t), and an equals(other) method that is true when the codes match.',
+        'Give Container a __toString() so it turns into the text Container(C1, 10t), and an equals($other) method that is true when the codes match.',
       ),
     ],
     hints: [
-      t('def __repr__(self): return f"Container({self.code}, {self.weight}t)"', 'toString() { return `Container(${this.code}, ${this.weight}t)` }'),
-      t('def __eq__(self, other): return isinstance(other, Container) and self.code == other.code', 'equals(other) { return other instanceof Container && this.code === other.code }'),
-      t('print uses __repr__ when there is no __str__, and "in" on a list uses ==.', '`${c}` and String(c) both call toString(). === can\'t be changed: it always compares identity.'),
+      t('def __repr__(self): return f"Container({self.code}, {self.weight}t)"', 'toString() { return `Container(${this.code}, ${this.weight}t)` }', 'public function __toString(): string { return "Container({$this->code}, {$this->weight}t)"; }'),
+      t('def __eq__(self, other): return isinstance(other, Container) and self.code == other.code', 'equals(other) { return other instanceof Container && this.code === other.code }', 'public function equals($other): bool { return $other instanceof Container && $this->code === $other->code; }'),
+      t('print uses __repr__ when there is no __str__, and "in" on a list uses ==.', '`${c}` and String(c) both call toString(). === can\'t be changed: it always compares identity.', 'echo $c, "$c" and (string) $c all call __toString(). == on two objects compares every property (so the weights would have to match too), and === always compares identity.'),
     ],
     starters: both('printing.starter'),
     answer: both('printing.answer'),
     tests: [
-      check('it prints nicely', 'return repr(Container("C1", 10))', 'return String(new Container("C1", 10))', 'Container(C1, 10t)'),
-      check('in text too', "return f'got {Container(\"C2\", 7)}'", 'return `got ${new Container("C2", 7)}`', 'got Container(C2, 7t)'),
+      check('it prints nicely', 'return repr(Container("C1", 10))', 'return String(new Container("C1", 10))', 'Container(C1, 10t)', 'return (string) new Container("C1", 10);'),
+      check('in text too', "return f'got {Container(\"C2\", 7)}'", 'return `got ${new Container("C2", 7)}`', 'got Container(C2, 7t)', '$c = new Container("C2", 7);\nreturn "got $c";'),
       check('same code means equal', 'return Container("C1", 10) == Container("C1", 12)', 'return new Container("C1", 10).equals(new Container("C1", 12))', true),
       check('different codes are not equal', 'return Container("C1", 10) == Container("C2", 10)', 'return new Container("C1", 10).equals(new Container("C2", 10))', false),
       check(
@@ -450,6 +469,7 @@ export const OOP_PROBLEMS: Problem[] = [
         'boxes = [Container("C1", 5), Container("C2", 6)]\nreturn Container("C2", 0) in boxes',
         'const boxes = [new Container("C1", 5), new Container("C2", 6)]\nreturn boxes.some((b) => b.equals(new Container("C2", 0)))',
         true,
+        '$boxes = [new Container("C1", 5), new Container("C2", 6)];\nforeach ($boxes as $b) {\n    if ($b->equals(new Container("C2", 0))) return true;\n}\nreturn false;',
       ),
     ],
   }),
@@ -459,18 +479,19 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-bank-account',
     title: 'Bank Account',
     classes: 'BankAccount',
-    concepts: { python: ['raise-errors', 'encapsulation'], javascript: ['raise-errors', 'encapsulation'], php: [] },
+    concepts: { python: ['raise-errors', 'encapsulation'], javascript: ['raise-errors', 'encapsulation'], php: ['raise-errors', 'encapsulation'] },
     statement: [
       'The classic first model. An account has an owner, a balance and a history, and its methods are the only way the balance changes, so they can check every change. Keeping the rules inside the object like this is called encapsulation.',
       t(
         'deposit(amount) and withdraw(amount) return the new balance and note "deposit 50" or "withdraw 20" in history. Raise a ValueError for an amount of 0 or less, or a withdrawal bigger than the balance. A refused action changes nothing.',
         'deposit(amount) and withdraw(amount) return the new balance and note "deposit 50" or "withdraw 20" in history. Throw an Error for an amount of 0 or less, or a withdrawal bigger than the balance. A refused action changes nothing.',
+        'deposit($amount) and withdraw($amount) return the new balance and note "deposit 50" or "withdraw 20" in history. Throw an exception (like InvalidArgumentException) for an amount of 0 or less, or a withdrawal bigger than the balance. A refused action changes nothing.',
       ),
     ],
     hints: [
-      t('raise ValueError("not enough money") stops the method right there, before anything changes.', 'throw new Error("not enough money") stops the method right there, before anything changes.'),
+      t('raise ValueError("not enough money") stops the method right there, before anything changes.', 'throw new Error("not enough money") stops the method right there, before anything changes.', 'throw new RuntimeException("not enough money"); stops the method right there, before anything changes.'),
       'Check first, then change: do every check at the top of the method, and only then touch the balance and the history.',
-      t('self.history.append(f"withdraw {amount}")', 'this.history.push(`withdraw ${amount}`)'),
+      t('self.history.append(f"withdraw {amount}")', 'this.history.push(`withdraw ${amount}`)', '$this->history[] = "withdraw $amount";'),
     ],
     starters: both('bank.starter'),
     answer: both('bank.answer'),
@@ -507,18 +528,19 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-library',
     title: 'Library Checkout',
     classes: 'Book,Library',
-    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'], php: [] },
+    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'], php: ['composition', 'raise-errors'] },
     statement: [
       'Two classes working together: Book holds one book\'s data, and Library holds the books and the rules for lending them.',
       t(
         'add(book) puts a Book in the library. checkout(title) lends it: raise a KeyError if there is no such book and a ValueError if it is already out. return_book(title) brings it back (a ValueError if it isn\'t out). available() lists the titles on the shelf, A to Z.',
         'add(book) puts a Book in the library. checkout(title) lends it: throw an Error if there is no such book or it is already out. returnBook(title) brings it back (an Error if it isn\'t out). available() lists the titles on the shelf, A to Z.',
+        'add($book) puts a Book in the library. checkout($title) lends it: throw an exception if there is no such book or it is already out. returnBook($title) brings it back (an exception if it isn\'t out). available() lists the titles on the shelf, A to Z.',
       ),
     ],
     hints: [
-      t('self.books[book.title] = book: a dict by title finds a book in one step.', 'this.books.set(book.title, book): a Map by title finds a book in one step.'),
-      t('Lending flips book.checked_out. The library looks the book up, the book remembers its state.', 'Lending flips book.checkedOut. The library looks the book up, the book remembers its state.'),
-      t('sorted(t for t, b in self.books.items() if not b.checked_out)', '[...this.books.values()].filter((b) => !b.checkedOut).map((b) => b.title).sort()'),
+      t('self.books[book.title] = book: a dict by title finds a book in one step.', 'this.books.set(book.title, book): a Map by title finds a book in one step.', '$this->books[$book->title] = $book: an array keyed by title finds a book in one step.'),
+      t('Lending flips book.checked_out. The library looks the book up, the book remembers its state.', 'Lending flips book.checkedOut. The library looks the book up, the book remembers its state.', 'Lending flips $book->checkedOut. The library looks the book up, the book remembers its state.'),
+      t('sorted(t for t, b in self.books.items() if not b.checked_out)', '[...this.books.values()].filter((b) => !b.checkedOut).map((b) => b.title).sort()', 'Collect the titles of books where !$book->checkedOut into an array, then sort($titles).'),
     ],
     starters: both('library.starter'),
     answer: both('library.answer'),
@@ -564,16 +586,17 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-parking-lot',
     title: 'Parking Lot',
     classes: 'ParkingLot',
-    concepts: { python: ['raise-errors', 'dicts'], javascript: ['raise-errors', 'map-vs-object'], php: [] },
+    concepts: { python: ['raise-errors', 'dicts'], javascript: ['raise-errors', 'map-vs-object'], php: ['raise-errors', 'dicts'] },
     statement: [
       'A favorite interview model. ParkingLot(size) has spots numbered 1 to size.',
       t(
         'park(plate) puts the car in the lowest-numbered free spot and returns it; raise a ValueError if the lot is full or that car is already parked. leave(plate) frees the spot and returns its number (a KeyError if the car isn\'t here). where(plate) gives the car\'s spot or None. free() says how many spots are free.',
         'park(plate) puts the car in the lowest-numbered free spot and returns it; throw an Error if the lot is full or that car is already parked. leave(plate) frees the spot and returns its number (an Error if the car isn\'t here). where(plate) gives the car\'s spot or null. free() says how many spots are free.',
+        'park($plate) puts the car in the lowest-numbered free spot and returns it; throw an exception if the lot is full or that car is already parked. leave($plate) frees the spot and returns its number (an exception if the car isn\'t here). where($plate) gives the car\'s spot or null. free() says how many spots are free.',
       ),
     ],
     hints: [
-      t('Keep self.spots as plate -> spot number: it answers where(plate) in one step.', 'Keep this.spots as a Map of plate -> spot number: it answers where(plate) in one step.'),
+      t('Keep self.spots as plate -> spot number: it answers where(plate) in one step.', 'Keep this.spots as a Map of plate -> spot number: it answers where(plate) in one step.', 'Keep $this->spots as an array of plate => spot number: it answers where($plate) in one step.'),
       'To find the lowest free spot, collect the taken numbers in a set and try 1, 2, 3... until one isn\'t taken.',
       'A spot freed by leave is free again, so the next car can get a lower number than the last one did.',
     ],
@@ -598,17 +621,18 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-warehouse',
     title: 'Warehouse Stock',
     classes: 'Warehouse',
-    concepts: { python: ['raise-errors', 'dicts'], javascript: ['raise-errors', 'map-vs-object'], php: [] },
+    concepts: { python: ['raise-errors', 'dicts'], javascript: ['raise-errors', 'map-vs-object'], php: ['raise-errors', 'dicts'] },
     statement: [
       'A store of things by name, with counts. This is a little container yard in disguise, and the shape comes back in the port capstone.',
       t(
         'add(item, count) adds stock (a ValueError unless count is more than 0). remove(item, count) takes it away: raise a ValueError if there aren\'t that many, and change nothing. An item that reaches 0 is gone from the stock. count(item) says how many (0 if none) and items() lists what\'s in stock, A to Z.',
         'add(item, count) adds stock (an Error unless count is more than 0). remove(item, count) takes it away: throw an Error if there aren\'t that many, and change nothing. An item that reaches 0 is gone from the stock. count(item) says how many (0 if none) and items() lists what\'s in stock, A to Z.',
+        'add($item, $count) adds stock (an exception unless $count is more than 0). remove($item, $count) takes it away: throw an exception if there aren\'t that many, and change nothing. An item that reaches 0 is gone from the stock. count($item) says how many (0 if none) and items() lists what\'s in stock, A to Z.',
       ),
     ],
     hints: [
-      t('self.stock.get(item, 0) gives 0 for an item that was never added.', 'this.stock.get(item) ?? 0 gives 0 for an item that was never added.'),
-      t('When a count reaches 0, del self.stock[item], so items() only lists what\'s really there.', 'When a count reaches 0, this.stock.delete(item), so items() only lists what\'s really there.'),
+      t('self.stock.get(item, 0) gives 0 for an item that was never added.', 'this.stock.get(item) ?? 0 gives 0 for an item that was never added.', '$this->stock[$item] ?? 0 gives 0 for an item that was never added.'),
+      t('When a count reaches 0, del self.stock[item], so items() only lists what\'s really there.', 'When a count reaches 0, this.stock.delete(item), so items() only lists what\'s really there.', 'When a count reaches 0, unset($this->stock[$item]), so items() only lists what\'s really there.'),
       'Methods can use each other: remove can call self.count(item) instead of repeating the lookup.',
     ],
     starters: both('stock.starter'),
@@ -642,18 +666,19 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-shapes',
     title: 'Shapes: Inheritance',
     classes: 'Shape,Circle,Rectangle,Square',
-    concepts: { python: ['inheritance', 'super', 'classes'], javascript: ['inheritance', 'super', 'classes'], php: [] },
+    concepts: { python: ['inheritance', 'super', 'classes'], javascript: ['inheritance', 'super', 'classes'], php: ['inheritance', 'super', 'classes'] },
     statement: [
       'Inheritance: a class can be a special kind of another class. A Circle is a Shape, so it gets everything Shape has (like describe) and adds what makes it different (its own area). A Square is a Rectangle with equal sides.',
       t(
         'Give Circle its area (math.pi × radius²). Write Rectangle(width, height), named "rectangle", with its area. Write Square(side) as a Rectangle with both sides equal, named "square". Shape.describe() already works for all of them.',
         'Give Circle its area (Math.PI × radius²). Write Rectangle(width, height), named "rectangle", with its area. Write Square(side) as a Rectangle with both sides equal, named "square". Shape\'s describe() already works for all of them.',
+        'Give Circle its area (M_PI × radius²). Write Rectangle($width, $height), named "rectangle", with its area. Write Square($side) as a Rectangle with both sides equal, named "square". Shape\'s describe() already works for all of them.',
       ),
       'describe() calling self.area() and getting the right one for each shape is called polymorphism: one call, a different behavior per class.',
     ],
     hints: [
-      t('class Rectangle(Shape): its __init__ calls super().__init__("rectangle") to let Shape set the name, then saves width and height.', 'class Rectangle extends Shape: its constructor calls super("rectangle") to let Shape set the name, then saves width and height.'),
-      t('class Square(Rectangle): def __init__(self, side): super().__init__(side, side), then self.name = "square".', 'class Square extends Rectangle: constructor(side) { super(side, side); this.name = "square" }'),
+      t('class Rectangle(Shape): its __init__ calls super().__init__("rectangle") to let Shape set the name, then saves width and height.', 'class Rectangle extends Shape: its constructor calls super("rectangle") to let Shape set the name, then saves width and height.', 'class Rectangle extends Shape: its constructor calls parent::__construct("rectangle") to let Shape set the name, then saves width and height.'),
+      t('class Square(Rectangle): def __init__(self, side): super().__init__(side, side), then self.name = "square".', 'class Square extends Rectangle: constructor(side) { super(side, side); this.name = "square" }', 'class Square extends Rectangle: its constructor calls parent::__construct($side, $side), then sets $this->name = "square".'),
       'Square needs no area of its own: it inherits Rectangle\'s, and width × height is right for a square too.',
     ],
     starters: both('shapes.starter'),
@@ -662,7 +687,7 @@ export const OOP_PROBLEMS: Problem[] = [
       'Inheritance fits when one thing really "is a" kind of another. When one thing just "has" another (a ship has containers), use composition instead: hold the other object in a field. In design interviews, reaching for composition first is usually the safer choice.',
     ],
     tests: [
-      check('a circle\'s area', 'return round(Circle(1).area(), 2)', 'return Math.round(new Circle(1).area() * 100) / 100', 3.14),
+      check('a circle\'s area', 'return round(Circle(1).area(), 2)', 'return Math.round(new Circle(1).area() * 100) / 100', 3.14, 'return round((new Circle(1))->area(), 2);'),
       check('a rectangle\'s area', 'return Rectangle(3, 4).area()', 'return new Rectangle(3, 4).area()', 12),
       check('a square is a 2 by 2 rectangle', 's = Square(2)\nreturn [s.area(), s.width, s.height]', 'const s = new Square(2)\nreturn [s.area(), s.width, s.height]', [4, 2, 2]),
       check(
@@ -670,6 +695,7 @@ export const OOP_PROBLEMS: Problem[] = [
         'return [s.describe() for s in [Circle(1), Rectangle(3, 4), Square(2)]]',
         'return [new Circle(1), new Rectangle(3, 4), new Square(2)].map((s) => s.describe())',
         ['circle with area 3.14', 'rectangle with area 12', 'square with area 4'],
+        'return array_map(fn($s) => $s->describe(), [new Circle(1), new Rectangle(3, 4), new Square(2)]);',
       ),
       check(
         'a square is a rectangle and a shape',
@@ -686,7 +712,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-hotel',
     title: 'Hotel Bookings',
     classes: 'Hotel',
-    concepts: { python: ['composition', 'single-responsibility', 'intervals'], javascript: ['composition', 'single-responsibility', 'intervals'], php: [] },
+    concepts: { python: ['composition', 'single-responsibility', 'intervals'], javascript: ['composition', 'single-responsibility', 'intervals'], php: ['composition', 'single-responsibility', 'intervals'] },
     statement: [
       'A manager class: Hotel keeps the rooms and the bookings, and enforces the rule that a room can\'t be booked twice for the same night. The starter only lists what the tests use; the classes inside are up to you.',
       'Days are whole numbers. A stay from check-in to check-out covers the nights check-in up to the night before check-out, so one guest can check out on the day the next checks in.',
@@ -694,7 +720,7 @@ export const OOP_PROBLEMS: Problem[] = [
     hints: [
       'Nouns: hotel, room, guest, booking. A Booking class (guest, room, check-in, check-out) is worth it, because it can answer questions about itself: covers(day) and overlaps(start, end).',
       'Two stays clash when each starts before the other ends: a_start < b_end and b_start < a_end.',
-      t('Keep bookings in a dict by id, and give out ids from a counter (self.next_id).', 'Keep bookings in a Map by id, and give out ids from a counter (this.nextId).'),
+      t('Keep bookings in a dict by id, and give out ids from a counter (self.next_id).', 'Keep bookings in a Map by id, and give out ids from a counter (this.nextId).', 'Keep bookings in an array keyed by id, and give out ids from a counter ($this->nextId).'),
     ],
     starters: both('hotel.starter'),
     answer: both('hotel.answer'),
@@ -750,7 +776,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-vending',
     title: 'Vending Machine',
     classes: 'VendingMachine',
-    concepts: { python: ['raise-errors', 'encapsulation'], javascript: ['raise-errors', 'encapsulation'], php: [] },
+    concepts: { python: ['raise-errors', 'encapsulation'], javascript: ['raise-errors', 'encapsulation'], php: ['raise-errors', 'encapsulation'] },
     statement: [
       'A machine with state: what\'s in each slot, and how much money has been put in. Every method either changes that state by the rules or refuses. The starter lists what the tests use.',
     ],
@@ -790,14 +816,14 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-cart',
     title: 'Shopping Cart',
     classes: 'Cart',
-    concepts: { python: ['composition', 'single-responsibility'], javascript: ['composition', 'single-responsibility'], php: [] },
+    concepts: { python: ['composition', 'single-responsibility'], javascript: ['composition', 'single-responsibility'], php: ['composition', 'single-responsibility'] },
     statement: [
       'A cart with lines (item, price, quantity), a bulk discount and a coupon. The rules are small, but they interact, which is where a good split into objects pays off. The starter lists what the tests use.',
     ],
     hints: [
       'A Line object (name, price, qty) can work out its own cost, discount included. Then the cart\'s total is the sum of its lines\' costs, minus the coupon.',
-      t('Round down to whole cents with //: full * 90 // 100.', 'Round down to whole cents with Math.floor: Math.floor(full * 90 / 100).'),
-      t('A dict keeps the order keys were added, so lines() can just walk it.', 'A Map keeps the order keys were added, so lines() can just walk it.'),
+      t('Round down to whole cents with //: full * 90 // 100.', 'Round down to whole cents with Math.floor: Math.floor(full * 90 / 100).', 'Round down to whole cents with intdiv: intdiv($full * 90, 100).'),
+      t('A dict keeps the order keys were added, so lines() can just walk it.', 'A Map keeps the order keys were added, so lines() can just walk it.', 'A PHP array keeps the order keys were added, so lines() can just walk it.'),
     ],
     starters: both('cart.starter'),
     answer: both('cart.answer'),
@@ -822,13 +848,13 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-scheduler',
     title: 'Task Scheduler',
     classes: 'TaskScheduler',
-    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'], php: [] },
+    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'], php: ['composition', 'raise-errors'] },
     statement: [
       'Tasks wait with a priority, and the scheduler always hands out the most important one next, oldest first among equals. The starter lists what the tests use.',
     ],
     hints: [
       'A Task object can carry its name, its priority and the order it was added in, which settles ties.',
-      t('max(self.tasks, key=lambda t: (t.priority, -t.order)) picks the highest priority, then the earliest added.', 'Walk the tasks keeping the best so far: higher priority wins, and on a tie the smaller order wins.'),
+      t('max(self.tasks, key=lambda t: (t.priority, -t.order)) picks the highest priority, then the earliest added.', 'Walk the tasks keeping the best so far: higher priority wins, and on a tie the smaller order wins.', 'Walk the tasks keeping the best so far: higher priority wins, and on a tie the smaller order wins.'),
       'Scanning the list is O(n) per task. With many tasks a heap makes it O(log n), and the class\'s methods would stay exactly the same: that is the point of hiding how it stores them.',
     ],
     starters: both('scheduler.starter'),
@@ -863,7 +889,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-port-1-nouns',
     title: 'Port 1: Nouns and Verbs',
     classes: 'Container,Yard,Ship,Crane,Port',
-    concepts: { python: ['nouns-and-verbs', 'classes'], javascript: ['nouns-and-verbs', 'classes'], php: [] },
+    concepts: { python: ['nouns-and-verbs', 'classes'], javascript: ['nouns-and-verbs', 'classes'], php: ['nouns-and-verbs', 'classes'] },
     statement: [
       'The interview question: "You manage a port for container ships. A ship has a manifest specifying the containers to load or unload at your port. A cargo ship comes into port and only unloads containers into the container yard by crane. A cargo ship comes into port and only loads containers from the container yard by crane. All data is kept in memory."',
       'Don\'t write logic yet. First, read the story and underline the nouns: port, ship, manifest, container, yard, crane. Nouns that hold data or do things become classes. Then the verbs: comes into port, loads, unloads. Verbs become methods, on the class that owns the data they change.',
@@ -871,11 +897,11 @@ export const OOP_PROBLEMS: Problem[] = [
     ],
     hints: [
       'Say the design out loud before typing, the way you would in the interview: "A Port has a Yard and a Crane, and ships dock at it. A Ship has a manifest. The Crane moves Containers between a Ship and the Yard."',
-      t('An empty method is def take(self, code): pass.', 'An empty method is take(code) {}.'),
+      t('An empty method is def take(self, code): pass.', 'An empty method is take(code) {}.', 'An empty method is public function take($code) {}'),
       'Manifest is a noun but not a class: it\'s only a list of container codes, with no behavior of its own. A plain list is enough.',
     ],
-    starters: { python: file('port/nouns.starter.py'), javascript: file('port/nouns.starter.js'), php: '' },
-    answer: { python: file('port/nouns.answer.py'), javascript: file('port/nouns.answer.js'), php: '' },
+    starters: both('port/nouns.starter'),
+    answer: both('port/nouns.answer'),
     design: [
       'Port is the coordinator: it\'s what the rest of the program talks to (ships arrive, get processed, depart), and it owns the yard, the crane and the docked ships.',
       'Crane could have been a method on Port. Giving it its own class keeps Port short, gives the move rules one home, and makes "the port gets a second crane" an easy change later. In an interview, say a trade-off like this out loud; there\'s rarely one right answer.',
@@ -887,30 +913,35 @@ export const OOP_PROBLEMS: Problem[] = [
         'return [isinstance(c, type) for c in [Container, Yard, Ship, Crane, Port]]',
         'return [Container, Yard, Ship, Crane, Port].map((c) => typeof c === "function")',
         [true, true, true, true, true],
+        'return array_map(fn($c) => class_exists($c), ["Container", "Yard", "Ship", "Crane", "Port"]);',
       ),
       check(
         'the yard can add and take',
         'return [callable(getattr(Yard, m, None)) for m in ["add", "take"]]',
         'return ["add", "take"].map((m) => typeof Yard.prototype[m] === "function")',
         [true, true],
+        'return array_map(fn($m) => method_exists("Yard", $m), ["add", "take"]);',
       ),
       check(
         'a ship can take off, put on, and say what remains',
         'return [callable(getattr(Ship, m, None)) for m in ["take_off", "put_on", "remaining"]]',
         'return ["takeOff", "putOn", "remaining"].map((m) => typeof Ship.prototype[m] === "function")',
         [true, true, true],
+        'return array_map(fn($m) => method_exists("Ship", $m), ["takeOff", "putOn", "remaining"]);',
       ),
       check(
         'the crane can unload and load',
         'return [callable(getattr(Crane, m, None)) for m in ["unload", "load"]]',
         'return ["unload", "load"].map((m) => typeof Crane.prototype[m] === "function")',
         [true, true],
+        'return array_map(fn($m) => method_exists("Crane", $m), ["unload", "load"]);',
       ),
       check(
         'the port can take arrivals, process and departures',
         'return [callable(getattr(Port, m, None)) for m in ["arrive", "process", "depart"]]',
         'return ["arrive", "process", "depart"].map((m) => typeof Port.prototype[m] === "function")',
         [true, true, true],
+        'return array_map(fn($m) => method_exists("Port", $m), ["arrive", "process", "depart"]);',
       ),
     ],
   }),
@@ -918,17 +949,18 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-port-2-yard',
     title: 'Port 2: Container and Yard',
     classes: 'Container,Yard',
-    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'], php: [] },
+    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'], php: ['composition', 'raise-errors'] },
     statement: [
       'Start with the smallest pieces, the ones that depend on nothing else. Container is just data: a code like "C1" and a weight. Yard is where containers wait on land.',
       t(
         'add(container) stores it (a ValueError if that code is already there). take(code) removes and returns the container (a KeyError if it isn\'t there). has(code) says whether it\'s there, and codes() lists every code, A to Z.',
         'add(container) stores it (an Error if that code is already there). take(code) removes and returns the container (an Error if it isn\'t there). has(code) says whether it\'s there, and codes() lists every code, A to Z.',
+        'add($container) stores it (an exception if that code is already there). take($code) removes and returns the container (an exception if it isn\'t there). has($code) says whether it\'s there, and codes() lists every code, A to Z.',
       ),
     ],
     hints: [
-      t('The yard keeps self.containers as code -> Container, so take and has are one dict lookup each.', 'The yard keeps this.containers as a Map of code -> Container, so take and has are one lookup each.'),
-      t('self.containers.pop(code) removes the entry and gives you the container in one go.', 'Get the container, delete the entry, then return what you got.'),
+      t('The yard keeps self.containers as code -> Container, so take and has are one dict lookup each.', 'The yard keeps this.containers as a Map of code -> Container, so take and has are one lookup each.', 'The yard keeps $this->containers as an array of code => Container, so take and has are one lookup each.'),
+      t('self.containers.pop(code) removes the entry and gives you the container in one go.', 'Get the container, delete the entry, then return what you got.', 'Get the container, unset() the entry, then return what you got.'),
     ],
     starters: portStep([], 'yard', 'yard'),
     answer: portAnswer(['container', 'yard'], 'yard'),
@@ -969,18 +1001,19 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-port-3-ship',
     title: 'Port 3: Ship',
     classes: 'Container,Ship',
-    concepts: { python: ['instance-vs-class', 'raise-errors'], javascript: ['instance-vs-class', 'raise-errors'], php: [] },
+    concepts: { python: ['instance-vs-class', 'raise-errors'], javascript: ['instance-vs-class', 'raise-errors'], php: ['instance-vs-class', 'raise-errors'] },
     statement: [
       'A ship comes in either to unload or to load, never both, so it keeps a mode: "unload" or "load". Its manifest is a list of container codes. An unloading ship arrives with cargo: the Container objects to take off.',
       t(
         'remaining() lists the manifest codes still waiting, in manifest order: for an unloading ship the ones still on board, for a loading ship the ones not on board yet. done() is True when nothing is waiting. take_off(code) (unloading ships only) removes and returns a container; put_on(container) (loading ships only) puts one on board. Refuse anything else with a ValueError, including a mode that isn\'t "unload" or "load".',
         'remaining() lists the manifest codes still waiting, in manifest order: for an unloading ship the ones still on board, for a loading ship the ones not on board yet. done() is true when nothing is waiting. takeOff(code) (unloading ships only) removes and returns a container; putOn(container) (loading ships only) puts one on board. Refuse anything else with an Error, including a mode that isn\'t "unload" or "load".',
+        'remaining() lists the manifest codes still waiting, in manifest order: for an unloading ship the ones still on board, for a loading ship the ones not on board yet. done() is true when nothing is waiting. takeOff($code) (unloading ships only) removes and returns a container; putOn($container) (loading ships only) puts one on board. Refuse anything else with an exception, including a mode that isn\'t "unload" or "load".',
       ),
       'Container is given (from step 2). Watch out for the interview starter\'s trap: each ship needs a manifest of its own.',
     ],
     hints: [
-      t('self.manifest = list(manifest) makes the ship\'s own copy, so the caller changing their list later can\'t change the ship.', 'this.manifest = [...manifest] makes the ship\'s own copy, so the caller changing their array later can\'t change the ship.'),
-      t('Keep cargo as a dict code -> Container, filled from the cargo list in __init__. Use cargo=None and "cargo or []", never cargo=[] (the shared default trap).', 'Keep cargo as a Map of code -> Container, filled from the cargo array in the constructor. (A default of cargo = [] is fine in JavaScript: it\'s made fresh on each call.)'),
+      t('self.manifest = list(manifest) makes the ship\'s own copy, so the caller changing their list later can\'t change the ship.', 'this.manifest = [...manifest] makes the ship\'s own copy, so the caller changing their array later can\'t change the ship.', '$this->manifest = $manifest already gives the ship its own copy: PHP copies an array when you assign it, so the caller changing their array later can\'t change the ship.'),
+      t('Keep cargo as a dict code -> Container, filled from the cargo list in __init__. Use cargo=None and "cargo or []", never cargo=[] (the shared default trap).', 'Keep cargo as a Map of code -> Container, filled from the cargo array in the constructor. (A default of cargo = [] is fine in JavaScript: it\'s made fresh on each call.)', 'Keep cargo as an array of code => Container, filled from the $cargo array in the constructor. (A default of $cargo = [] is fine in PHP: it\'s made fresh on each call.)'),
       'remaining() does the real thinking, and take_off and put_on can both check "is this code in remaining()?" before they change anything.',
     ],
     starters: portStep(['container'], 'ship', 'ship'),
@@ -995,6 +1028,7 @@ export const OOP_PROBLEMS: Problem[] = [
         'codes = ["C1"]; s = Ship("Atlas", "load", codes); codes.append("C2")\nreturn [s.name, s.mode, s.manifest]',
         'const codes = ["C1"]; const s = new Ship("Atlas", "load", codes); codes.push("C2")\nreturn [s.name, s.mode, s.manifest]',
         ['Atlas', 'load', ['C1']],
+        '$codes = ["C1"]; $s = new Ship("Atlas", "load", $codes); $codes[] = "C2";\nreturn [$s->name, $s->mode, $s->manifest];',
       ),
       check(
         "an unloading ship's remaining work is what's still on board",
@@ -1043,7 +1077,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-port-4-crane',
     title: 'Port 4: Crane',
     classes: 'Container,Yard,Ship,Crane',
-    concepts: { python: ['single-responsibility', 'raise-errors'], javascript: ['single-responsibility', 'raise-errors'], php: [] },
+    concepts: { python: ['single-responsibility', 'raise-errors'], javascript: ['single-responsibility', 'raise-errors'], php: ['single-responsibility', 'raise-errors'] },
     statement: [
       'The crane moves one container at a time: unload(ship, yard, code) from a ship into the yard, load(ship, yard, code) from the yard onto a ship. It counts its moves.',
       'The rule that matters: a refused move changes nothing. If the crane takes a container off a ship and only then finds the yard won\'t accept it, the container is lost. So check everything that could go wrong first, then move.',
@@ -1051,7 +1085,7 @@ export const OOP_PROBLEMS: Problem[] = [
     ],
     hints: [
       'unload: if the yard already has that code, refuse before touching the ship. Then take it off the ship (the ship refuses if it isn\'t waiting) and add it to the yard.',
-      t('load: check the ship wants it (mode is "load" and the code is in ship.remaining()) before taking it from the yard. yard.take raises on its own if the yard doesn\'t have it, and by then nothing has changed.', 'load: check the ship wants it (mode is "load" and the code is in ship.remaining()) before taking it from the yard. yard.take throws on its own if the yard doesn\'t have it, and by then nothing has changed.'),
+      t('load: check the ship wants it (mode is "load" and the code is in ship.remaining()) before taking it from the yard. yard.take raises on its own if the yard doesn\'t have it, and by then nothing has changed.', 'load: check the ship wants it (mode is "load" and the code is in ship.remaining()) before taking it from the yard. yard.take throws on its own if the yard doesn\'t have it, and by then nothing has changed.', 'load: check the ship wants it (mode is "load" and the code is in $ship->remaining()) before taking it from the yard. $yard->take() throws on its own if the yard doesn\'t have it, and by then nothing has changed.'),
       'Only count a move once it has fully happened: moves += 1 goes last.',
     ],
     starters: portStep(['container', 'yard', 'ship'], 'crane', 'crane'),
@@ -1117,17 +1151,18 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-port-5-port',
     title: 'Port 5: The Port',
     classes: 'Container,Yard,Ship,Crane,Port',
-    concepts: { python: ['single-responsibility', 'composition'], javascript: ['single-responsibility', 'composition'], php: [] },
+    concepts: { python: ['single-responsibility', 'composition'], javascript: ['single-responsibility', 'composition'], php: ['single-responsibility', 'composition'] },
     statement: [
       'The last piece is the coordinator. A Port has a yard, a crane, the ships docked now (by name), and a log of what happened.',
       t(
         'arrive(ship) docks it and logs "Atlas arrived to unload". process(name) has the crane move everything still waiting on that ship, logging "unloaded C1 from Atlas" or "loaded C1 onto Atlas" for each, and returns how many moved; check first and refuse without moving anything if any of them can\'t be moved. depart(name) refuses while the ship still has work, otherwise undocks it and logs "Atlas departed". docked() lists the docked ships A to Z.',
         'arrive(ship) docks it and logs "Atlas arrived to unload". process(name) has the crane move everything still waiting on that ship, logging "unloaded C1 from Atlas" or "loaded C1 onto Atlas" for each, and returns how many moved; check first and throw without moving anything if any of them can\'t be moved. depart(name) refuses while the ship still has work, otherwise undocks it and logs "Atlas departed". docked() lists the docked ships A to Z.',
+        'arrive($ship) docks it and logs "Atlas arrived to unload". process($name) has the crane move everything still waiting on that ship, logging "unloaded C1 from Atlas" or "loaded C1 onto Atlas" for each, and returns how many moved; check first and throw without moving anything if any of them can\'t be moved. depart($name) refuses while the ship still has work, otherwise undocks it and logs "Atlas departed". docked() lists the docked ships A to Z.',
       ),
       'Everything else is given (steps 2 to 4). Notice how short Port can be when the other classes do their own jobs.',
     ],
     hints: [
-      t('A small helper, def _ship(self, name), that finds a docked ship or raises, saves repeating that check in process and depart. The leading _ means "only for this class".', 'A small helper that finds a docked ship or throws saves repeating that check in process and depart. Writing it as #ship(name) makes it private: only the class\'s own methods can call it.'),
+      t('A small helper, def _ship(self, name), that finds a docked ship or raises, saves repeating that check in process and depart. The leading _ means "only for this class".', 'A small helper that finds a docked ship or throws saves repeating that check in process and depart. Writing it as #ship(name) makes it private: only the class\'s own methods can call it.', 'A small helper that finds a docked ship or throws saves repeating that check in process and depart. Writing it as private function ship($name) means only the class\'s own methods can call it.'),
       'In process, take codes = ship.remaining() once, check every code against the yard, and only then loop and move.',
       'Unloading checks that the yard doesn\'t already hold those codes; loading checks that it does.',
     ],
@@ -1146,7 +1181,7 @@ export const OOP_PROBLEMS: Problem[] = [
     concepts: {
       python: ['nouns-and-verbs', 'single-responsibility', 'instance-vs-class', 'class-syntax'],
       javascript: ['nouns-and-verbs', 'single-responsibility', 'instance-vs-class', 'class-syntax'],
-      php: [],
+      php: ['nouns-and-verbs', 'single-responsibility', 'instance-vs-class', 'class-syntax'],
     },
     statement: [
       'The interview question, as asked, from the blank starter. This time nothing is given: plan the classes, then build and test them. The comments say which names the tests use, the way an interviewer would agree them with you.',
@@ -1154,10 +1189,10 @@ export const OOP_PROBLEMS: Problem[] = [
     ],
     hints: [
       'Nouns → classes: Container, Yard, Ship, Crane, Port. Verbs → methods: arrive, process, depart on Port; take off and put on on Ship; add and take on Yard.',
-      t('First fix the trap in the starter: the manifest goes in __init__ (self.manifest = list(manifest)), not in the class body.', 'First fix the trap in the starter: the manifest belongs to each ship (this.manifest = [...manifest]), not to the class.'),
+      t('First fix the trap in the starter: the manifest goes in __init__ (self.manifest = list(manifest)), not in the class body.', 'First fix the trap in the starter: the manifest belongs to each ship (this.manifest = [...manifest]), not to the class.', 'First fix the trap in the starter: the manifest belongs to each ship ($this->manifest, not static), not to the class.'),
       'Build bottom-up (Container, Yard, Ship, Crane, Port) and run the tests as you go: the early ones only need Ship.',
     ],
-    starters: { python: file('port/full.starter.py'), javascript: file('port/full.starter.js'), php: '' },
+    starters: both('port/full.starter'),
     answer: portAnswer(['container', 'yard', 'ship', 'crane', 'port'], 'port'),
     design: [
       'This is the same design as steps 1 to 5. In the interview, the order matters as much as the code: restate the problem, list the nouns and verbs, sketch the classes and what each one owns, point out the shared manifest bug, then write the code bottom-up and walk through an example (one ship unloading, one loading).',
@@ -1169,6 +1204,3 @@ export const OOP_PROBLEMS: Problem[] = [
     ],
   }),
 ]
-
-/** The object problems in a language. PHP's arrive in the next step; until then PHP has none. */
-export const oopProblems = (language: Language): Problem[] => (language === 'php' ? [] : OOP_PROBLEMS)

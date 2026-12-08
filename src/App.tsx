@@ -27,7 +27,7 @@ import { progressFor } from './problems/progress'
 import { ProblemPanel } from './problems/ProblemPanel'
 import { loadSolutions, saveSolution, type Solutions } from './problems/solutions'
 import { CONCEPTS } from './problems/concepts'
-import { OOP_PROBLEMS, oopProblems } from './problems/oop'
+import { OOP_PROBLEMS } from './problems/oop'
 import { commandFor, focusKind, withShortcut, type Command } from './shortcuts'
 import { ShortcutsDialog } from './ShortcutsDialog'
 import { stepAfterRerun } from './timeline'
@@ -112,7 +112,7 @@ const starterCode = (): Record<Language, Record<string, string>> => ({
   },
   php: {
     [PLAYGROUND]: STARTERS.php,
-    ...Object.fromEntries([...PROBLEMS, ...CONCEPTS.php, ...oopProblems('php')].map((p) => [p.id, p.starters.php])),
+    ...Object.fromEntries([...PROBLEMS, ...CONCEPTS.php, ...OOP_PROBLEMS].map((p) => [p.id, p.starters.php])),
   },
 })
 
@@ -222,7 +222,7 @@ export default function App() {
   }, [look])
   // Solved problems in the current language, for the focus theme's progress meter.
   const progress = useMemo(
-    () => (sqlOn ? progressFor(solutions, 'sql', SQL_PROBLEMS) : progressFor(solutions, language, [...PROBLEMS, ...CONCEPTS[language], ...oopProblems(language)])),
+    () => (sqlOn ? progressFor(solutions, 'sql', SQL_PROBLEMS) : progressFor(solutions, language, [...PROBLEMS, ...CONCEPTS[language], ...OOP_PROBLEMS])),
     [sqlOn, solutions, language],
   )
   const toggleBackground = () => {
@@ -240,7 +240,7 @@ export default function App() {
   const layout = usePaneLayout()
   const [sidePanel, setSidePanel] = useState<'chat' | 'history' | 'cards'>('chat')
   const problem: Problem | undefined =
-    PROBLEMS.find((p) => p.id === mode) ?? CONCEPTS[language].find((p) => p.id === mode) ?? oopProblems(language).find((p) => p.id === mode)
+    PROBLEMS.find((p) => p.id === mode) ?? CONCEPTS[language].find((p) => p.id === mode) ?? OOP_PROBLEMS.find((p) => p.id === mode)
   // A problem from the current language's concept track is open (the object track has its own picker).
   const conceptOpen = !!problem?.track && problem.track !== 'oop'
   // Predict problems keep the output and steps covered until the learner has guessed (or skipped).
@@ -716,7 +716,6 @@ export default function App() {
                 <ConceptOptions problems={CONCEPTS[language]} solved={solutions[language]} />
               </select>
               )}
-              {oopProblems(language).length > 0 && (
               <select
                 className={problem?.track === 'oop' ? 'problem-select concept-select active' : 'problem-select concept-select'}
                 value={problem?.track === 'oop' ? problem.id : ''}
@@ -731,7 +730,6 @@ export default function App() {
                 )}
                 <ConceptOptions problems={OOP_PROBLEMS} solved={solutions[language]} />
               </select>
-              )}
             </nav>
             )}
             <h1 className="wordmark">Code Language Teacher</h1>

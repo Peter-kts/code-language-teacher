@@ -155,6 +155,18 @@ while (true) {
       expect(result.error.message).toMatch(/unexpected token ";"/)
     }
   })
+
+  it('traces instanceof inside a longer condition', async () => {
+    // php-parser starts `a instanceof B && c` at the &&; recording it must still give valid PHP.
+    const t = await trace(`<?php
+class Box {}
+$b = new Box();
+$ok = $b instanceof Box && 1 === 1;
+var_dump($ok);
+`)
+    expect(t.error).toBe(null)
+    expect(t.stdout).toBe('bool(true)\n')
+  })
 })
 
 describe('PHP runTests', () => {
