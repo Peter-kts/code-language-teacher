@@ -8,3 +8,4 @@ public/pyodide/
 .env
 .cache/
 art/backgrounds/out/
+public/php/

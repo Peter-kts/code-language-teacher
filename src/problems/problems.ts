@@ -199,14 +199,16 @@ const FIRST: Problem[] = [
           'Return a list of strings for the numbers 1 to n. Use "Fizz" for multiples of 3, "Buzz" for multiples of 5, "FizzBuzz" for multiples of both, and the number itself (as a string) otherwise.',
         javascript:
           'Return an array of strings for the numbers 1 to n. Use "Fizz" for multiples of 3, "Buzz" for multiples of 5, "FizzBuzz" for multiples of both, and the number itself (as a string) otherwise.',
+        php: 'Return an array of strings for the numbers 1 to n. Use "Fizz" for multiples of 3, "Buzz" for multiples of 5, "FizzBuzz" for multiples of both, and the number itself (as a string) otherwise.',
       },
     ],
     constraints: ['1 ≤ n ≤ 10⁴'],
     hints: [
-      { python: 'n % 3 == 0 is True when n is a multiple of 3.', javascript: 'i % 3 === 0 is true when i is a multiple of 3.' },
+      { python: 'n % 3 == 0 is True when n is a multiple of 3.', javascript: 'i % 3 === 0 is true when i is a multiple of 3.', php: '$i % 3 === 0 is true when $i is a multiple of 3.' },
       {
         python: 'Check "multiple of both" first: a number divisible by 15 is also divisible by 3, so the order of your if/elif matters.',
         javascript: 'Check "multiple of both" first: a number divisible by 15 is also divisible by 3, so the order of your if/else if matters. String(i) turns the number into text.',
+        php: 'Check "multiple of both" first: a number divisible by 15 is also divisible by 3, so the order of your if/elseif matters. (string) $i turns the number into text.',
       },
     ],
     complexity: {
@@ -215,9 +217,10 @@ const FIRST: Problem[] = [
       why: {
         python: 'One pass from 1 to n, with the same small amount of work for each number. The list you return is the answer, so it does not count as extra space.',
         javascript: 'One pass from 1 to n, with the same small amount of work for each number. The array you return is the answer, so it does not count as extra space.',
+        php: 'One pass from 1 to n, with the same small amount of work for each number. The array you return is the answer, so it does not count as extra space.',
       },
     },
-    concepts: { python: ['range', 'math', 'if-elif-else', 'lists'], javascript: ['for-count', 'math', 'if-else', 'lists'] },
+    concepts: { python: ['range', 'math', 'if-elif-else', 'lists'], javascript: ['for-count', 'math', 'if-else', 'lists'], php: ['for-count', 'math', 'if-else', 'lists'] },
     functionName: 'fizzBuzz',
     starters: {
       python: `def fizzBuzz(n):
@@ -233,6 +236,15 @@ const FIRST: Problem[] = [
     // decide what to push for i
   }
   return out
+}
+`,
+      php: `<?php
+function fizzBuzz($n) {
+    $out = [];
+    for ($i = 1; $i <= $n; $i++) {
+        // decide what to add to $out for $i
+    }
+    return $out;
 }
 `,
     },
@@ -255,15 +267,16 @@ const FIRST: Problem[] = [
         python: 'Given a non-empty list of integers nums, return the largest one. Try it without using max(), so you can watch the best value change.',
         javascript:
           'Given a non-empty array of integers nums, return the largest one. Try it without using Math.max(), so you can watch the best value change.',
+        php: 'Given a non-empty array of integers nums, return the largest one. Try it without using max(), so you can watch the best value change.',
       },
     ],
-    constraints: [{ python: 'nums has 1 to 10⁵ numbers', javascript: 'nums has 1 to 10⁵ numbers' }, '-10⁴ ≤ nums[i] ≤ 10⁴'],
+    constraints: [{ python: 'nums has 1 to 10⁵ numbers', javascript: 'nums has 1 to 10⁵ numbers', php: 'nums has 1 to 10⁵ numbers' }, '-10⁴ ≤ nums[i] ≤ 10⁴'],
     hints: [
       'Start with best = nums[0], then look at every number.',
       'Only replace best when the number you are looking at is bigger.',
     ],
     complexity: { time: 'O(n)', space: 'O(1)', why: 'Every number is looked at once, and best is a single variable however long nums is.' },
-    concepts: { python: ['for-list', 'comparisons', 'running-best'], javascript: ['for-list', 'comparisons', 'running-best'] },
+    concepts: { python: ['for-list', 'comparisons', 'running-best'], javascript: ['for-list', 'comparisons', 'running-best'], php: ['for-list', 'comparisons', 'running-best'] },
     functionName: 'findMax',
     starters: {
       python: `def findMax(nums):
@@ -279,6 +292,15 @@ const FIRST: Problem[] = [
     // is n better than best?
   }
   return best
+}
+`,
+      php: `<?php
+function findMax($nums) {
+    $best = $nums[0];
+    foreach ($nums as $n) {
+        // is $n better than $best?
+    }
+    return $best;
 }
 `,
     },
@@ -298,6 +320,7 @@ const FIRST: Problem[] = [
       {
         python: 'Given a list nums, return a new list where each item is the sum of nums up to and including that position.',
         javascript: 'Given an array nums, return a new array where each item is the sum of nums up to and including that position.',
+        php: 'Given an array nums, return a new array where each item is the sum of nums up to and including that position.',
       },
       'For [1, 2, 3, 4] the answer is [1, 3, 6, 10].',
     ],
@@ -307,10 +330,11 @@ const FIRST: Problem[] = [
       {
         python: 'Faster: keep a total that grows by each number, and append the total after each step. Each number is added once.',
         javascript: 'Faster: keep a total that grows by each number, and push the total after each step. Each number is added once.',
+        php: 'Faster: keep a total that grows by each number, and add the total to the end of $out ($out[] = $total) after each step. Each number is added once.',
       },
     ],
     complexity: { time: 'O(n)', space: 'O(1)', why: 'One pass, adding each number to total once. total is one variable; the output does not count as extra space.' },
-    concepts: { python: ['augmented', 'lists', 'prefix-sum'], javascript: ['augmented', 'lists', 'prefix-sum'] },
+    concepts: { python: ['augmented', 'lists', 'prefix-sum'], javascript: ['augmented', 'lists', 'prefix-sum'], php: ['augmented', 'lists', 'prefix-sum'] },
     functionName: 'runningSum',
     starters: {
       python: `def runningSum(nums):
@@ -330,6 +354,16 @@ const FIRST: Problem[] = [
   return out
 }
 `,
+      php: `<?php
+function runningSum($nums) {
+    $total = 0;
+    $out = [];
+    foreach ($nums as $n) {
+        // grow $total, then remember it
+    }
+    return $out;
+}
+`,
     },
     tests: [
       { args: [[1, 2, 3, 4]], expected: [1, 3, 6, 10] },
@@ -346,6 +380,7 @@ const FIRST: Problem[] = [
       {
         python: 'Reverse the list nums without making a new list, then return it. Try it without nums.reverse() or slicing.',
         javascript: 'Reverse the array nums without making a new array, then return it. Try it without nums.reverse().',
+        php: 'Reverse the array nums in place, then return it. Try it without array_reverse().',
       },
     ],
     constraints: ['nums has 1 to 10⁵ numbers'],
@@ -353,11 +388,12 @@ const FIRST: Problem[] = [
       {
         python: 'Put one pointer at the start and one at the end, and swap what they point at: a, b = b, a.',
         javascript: 'Put one pointer at the start and one at the end, and swap what they point at: [a, b] = [b, a].',
+        php: 'Put one pointer at the start and one at the end, and swap what they point at: [$a, $b] = [$b, $a].',
       },
       'Move them toward each other and stop when they meet.',
     ],
     complexity: { time: 'O(n)', space: 'O(1)', why: 'The two pointers meet in the middle after n / 2 swaps, which still grows like n. Only l and r are kept, so no extra memory grows with the input.' },
-    concepts: { python: ['two-pointers', 'tuples', 'while'], javascript: ['two-pointers', 'destructuring', 'while'] },
+    concepts: { python: ['two-pointers', 'tuples', 'while'], javascript: ['two-pointers', 'destructuring', 'while'], php: ['two-pointers', 'destructuring', 'while'] },
     functionName: 'reverseList',
     starters: {
       python: `def reverseList(nums):
@@ -377,6 +413,17 @@ const FIRST: Problem[] = [
   return nums
 }
 `,
+      php: `<?php
+function reverseList($nums) {
+    $l = 0;
+    $r = count($nums) - 1;
+    while ($l < $r) {
+        // swap, then move both pointers
+        break;
+    }
+    return $nums;
+}
+`,
     },
     tests: [
       { args: [[1, 2, 3, 4, 5]], expected: [5, 4, 3, 2, 1] },
@@ -394,16 +441,18 @@ const FIRST: Problem[] = [
       {
         python: 'Given a list of integers nums and an integer target, return the indexes of the two numbers that add up to target.',
         javascript: 'Given an array of integers nums and an integer target, return the indexes of the two numbers that add up to target, as an array.',
+        php: 'Given an array of integers nums and an integer target, return the indexes of the two numbers that add up to target, as an array.',
       },
       'Each input has exactly one solution, and you may not use the same element twice. Return the two indexes in any order.',
     ],
-    constraints: [{ python: 'nums has 2 to 10⁴ numbers', javascript: 'nums has 2 to 10⁴ numbers' }, '-10⁹ ≤ nums[i], target ≤ 10⁹', 'Exactly one answer exists.'],
+    constraints: [{ python: 'nums has 2 to 10⁴ numbers', javascript: 'nums has 2 to 10⁴ numbers', php: 'nums has 2 to 10⁴ numbers' }, '-10⁹ ≤ nums[i], target ≤ 10⁹', 'Exactly one answer exists.'],
     hints: [
       'Simplest: try every pair with a loop inside a loop. It works, but it is O(n²): with 10⁴ numbers that is about 50 million pairs.',
       'Faster: for each number, the partner you need is target - num. The question is how to find it without searching.',
       {
         python: 'A dict that remembers numbers you have already seen (number → index) can find the partner in one pass.',
         javascript: 'A Map that remembers numbers you have already seen (number → index) can find the partner in one pass: seen.has(need), then seen.get(need).',
+        php: 'An array used as a map that remembers numbers you have already seen (number → index) can find the partner in one pass: isset($seen[$need]), then $seen[$need].',
       },
     ],
     complexity: {
@@ -412,10 +461,11 @@ const FIRST: Problem[] = [
       why: {
         python: 'One pass, and each dict lookup takes the same time however big the dict is. The dict can end up holding nearly every number: O(n) space.',
         javascript: 'One pass, and each Map lookup takes the same time however big the Map is. The Map can end up holding nearly every number: O(n) space.',
+        php: 'One pass, and each lookup in the $seen array takes the same time however big it is (PHP arrays are hash tables). It can end up holding nearly every number: O(n) space.',
       },
     },
     speed: SPEED.twoSum,
-    concepts: { python: ['dicts', 'for-index', 'hash-map-lookup'], javascript: ['dicts', 'for-index', 'hash-map-lookup'] },
+    concepts: { python: ['dicts', 'for-index', 'hash-map-lookup'], javascript: ['dicts', 'for-index', 'hash-map-lookup'], php: ['dicts', 'for-index', 'hash-map-lookup'] },
     functionName: 'twoSum',
     starters: {
       python: `def twoSum(nums, target):
@@ -429,6 +479,14 @@ const FIRST: Problem[] = [
   for (const [i, num] of nums.entries()) {
     // what number would pair with num?
   }
+}
+`,
+      php: `<?php
+function twoSum($nums, $target) {
+    $seen = [];
+    foreach ($nums as $i => $num) {
+        // what number would pair with $num?
+    }
 }
 `,
     },
@@ -448,15 +506,17 @@ const FIRST: Problem[] = [
       {
         python: 'Return True if the string t uses exactly the same letters as s, the same number of times each, and False otherwise.',
         javascript: 'Return true if the string t uses exactly the same letters as s, the same number of times each, and false otherwise.',
+        php: 'Return true if the string t uses exactly the same letters as s, the same number of times each, and false otherwise.',
       },
     ],
     constraints: ['s and t have 1 to 5 × 10⁴ letters', 'Only lowercase letters a to z.'],
     hints: [
       'Simplest: sort the letters of both and compare. That is O(n log n), which is fine here; counting is O(n).',
-      { python: 'To count: count the letters of s in a dict.', javascript: 'To count: count the letters of s in a Map: counts.set(ch, (counts.get(ch) ?? 0) + 1).' },
+      { python: 'To count: count the letters of s in a dict.', javascript: 'To count: count the letters of s in a Map: counts.set(ch, (counts.get(ch) ?? 0) + 1).', php: 'To count: count the letters of s in an array keyed by letter: $counts[$ch] = ($counts[$ch] ?? 0) + 1.' },
       {
         python: 'Then go through t and count each letter back down. Any letter that goes below zero, or is missing, means False.',
         javascript: 'Then go through t and count each letter back down. Any letter that goes below zero, or is missing, means false.',
+        php: 'Then go through t and count each letter back down. Any letter that goes below zero, or is missing, means false.',
       },
     ],
     complexity: {
@@ -465,9 +525,10 @@ const FIRST: Problem[] = [
       why: {
         python: 'One pass over each string. The dict never holds more than 26 letters however long the strings are, so its size does not grow with n: O(1).',
         javascript: 'One pass over each string. The Map never holds more than 26 letters however long the strings are, so its size does not grow with n: O(1).',
+        php: 'One pass over each string. The $counts array never holds more than 26 letters however long the strings are, so its size does not grow with n: O(1).',
       },
     },
-    concepts: { python: ['dicts', 'strings', 'counting'], javascript: ['dicts', 'strings', 'counting'] },
+    concepts: { python: ['dicts', 'strings', 'counting'], javascript: ['dicts', 'strings', 'counting'], php: ['dicts', 'strings', 'counting'] },
     functionName: 'isAnagram',
     starters: {
       python: `def isAnagram(s, t):
@@ -490,6 +551,18 @@ const FIRST: Problem[] = [
   return true
 }
 `,
+      php: `<?php
+function isAnagram($s, $t) {
+    if (strlen($s) !== strlen($t)) {
+        return false;
+    }
+    $counts = [];
+    foreach (str_split($s) as $ch) {
+        // count $ch
+    }
+    return true;
+}
+`,
     },
     tests: [
       { args: ['anagram', 'nagaram'], expected: true },
@@ -507,6 +580,7 @@ const FIRST: Problem[] = [
       {
         python: 'Given a string s of the characters ( ) [ ] { }, return True if every bracket is closed by the same kind of bracket in the right order.',
         javascript: 'Given a string s of the characters ( ) [ ] { }, return true if every bracket is closed by the same kind of bracket in the right order.',
+        php: 'Given a string s of the characters ( ) [ ] { }, return true if every bracket is closed by the same kind of bracket in the right order.',
       },
     ],
     constraints: ['s has 1 to 10⁴ characters', 'Only the characters ( ) [ ] { }.'],
@@ -515,11 +589,12 @@ const FIRST: Problem[] = [
       {
         python: 'Faster: put each opening bracket on a stack (a list you append to).',
         javascript: 'Faster: push each opening bracket onto a stack (an array you push to and pop from).',
+        php: 'Faster: add each opening bracket to a stack (an array: $stack[] = $ch adds to the top, array_pop($stack) takes it off).',
       },
       'When you see a closing bracket, the top of the stack must be its partner. At the end the stack must be empty.',
     ],
     complexity: { time: 'O(n)', space: 'O(n)', why: 'One pass over s. In the worst case (all opening brackets) the stack holds every character: O(n).' },
-    concepts: { python: ['stack', 'dicts', 'truthiness'], javascript: ['stack', 'objects', 'truthiness'] },
+    concepts: { python: ['stack', 'dicts', 'truthiness'], javascript: ['stack', 'objects', 'truthiness'], php: ['stack', 'dicts', 'truthiness'] },
     functionName: 'isValid',
     starters: {
       python: `def isValid(s):
@@ -537,6 +612,16 @@ const FIRST: Problem[] = [
     // opening: push it. closing: check the top
   }
   return stack.length === 0
+}
+`,
+      php: `<?php
+function isValid($s) {
+    $pairs = [')' => '(', ']' => '[', '}' => '{'];
+    $stack = [];
+    foreach (str_split($s) as $ch) {
+        // opening: push it. closing: check the top
+    }
+    return count($stack) === 0;
 }
 `,
     },
@@ -565,7 +650,7 @@ const FIRST: Problem[] = [
     ],
     complexity: { time: 'O(n)', space: 'O(1)', why: 'One pass, and only two numbers (lowest and profit) are kept, whatever the number of days.' },
     speed: SPEED.maxProfit,
-    concepts: { python: ['running-best', 'min-max-sum'], javascript: ['running-best', 'min-max-sum'] },
+    concepts: { python: ['running-best', 'min-max-sum'], javascript: ['running-best', 'min-max-sum'], php: ['running-best', 'min-max-sum'] },
     functionName: 'maxProfit',
     starters: {
       python: `def maxProfit(prices):
@@ -583,6 +668,16 @@ const FIRST: Problem[] = [
     // update lowest and profit
   }
   return profit
+}
+`,
+      php: `<?php
+function maxProfit($prices) {
+    $lowest = $prices[0];
+    $profit = 0;
+    foreach ($prices as $p) {
+        // update $lowest and $profit
+    }
+    return $profit;
 }
 `,
     },
@@ -608,7 +703,7 @@ const FIRST: Problem[] = [
     ],
     complexity: { time: 'O(n)', space: 'O(1)', why: 'fast walks nums once and every swap is one step. Only two indexes are kept, and the numbers move inside nums itself.' },
     speed: SPEED.moveZeroes,
-    concepts: { python: ['slow-fast', 'tuples', 'for-index'], javascript: ['slow-fast', 'destructuring', 'for-count'] },
+    concepts: { python: ['slow-fast', 'tuples', 'for-index'], javascript: ['slow-fast', 'destructuring', 'for-count'], php: ['slow-fast', 'destructuring', 'for-count'] },
     functionName: 'moveZeroes',
     starters: {
       python: `def moveZeroes(nums):
@@ -624,6 +719,15 @@ const FIRST: Problem[] = [
     // found a non-zero? put it at slow
   }
   return nums
+}
+`,
+      php: `<?php
+function moveZeroes($nums) {
+    $slow = 0;
+    for ($fast = 0; $fast < count($nums); $fast++) {
+        // found a non-zero? put it at $slow
+    }
+    return $nums;
 }
 `,
     },
@@ -647,12 +751,13 @@ const FIRST: Problem[] = [
       {
         python: 'Faster: keep lo and hi as the range that could still hold target, and look at mid = (lo + hi) // 2.',
         javascript: 'Faster: keep lo and hi as the range that could still hold target, and look at mid = Math.floor((lo + hi) / 2).',
+        php: 'Faster: keep $lo and $hi as the range that could still hold target, and look at $mid = intdiv($lo + $hi, 2).',
       },
       'If nums[mid] is too small, the answer is to the right: lo = mid + 1. Too big: hi = mid - 1.',
     ],
     complexity: { time: 'O(log n)', space: 'O(1)', why: 'Each look throws away half of what is left, so 10,000 numbers take at most 14 looks. Doubling n adds just one more look: that is log n.' },
     speed: SPEED.search,
-    concepts: { python: ['binary-search', 'while', 'math'], javascript: ['binary-search', 'while', 'math'] },
+    concepts: { python: ['binary-search', 'while', 'math'], javascript: ['binary-search', 'while', 'math'], php: ['binary-search', 'while', 'math'] },
     functionName: 'search',
     starters: {
       python: `def search(nums, target):
@@ -674,6 +779,18 @@ const FIRST: Problem[] = [
   return -1
 }
 `,
+      php: `<?php
+function search($nums, $target) {
+    $lo = 0;
+    $hi = count($nums) - 1;
+    while ($lo <= $hi) {
+        $mid = intdiv($lo + $hi, 2);
+        // found it? otherwise throw away half
+        break;
+    }
+    return -1;
+}
+`,
     },
     tests: [
       { args: [[-1, 0, 3, 5, 9, 12], 9], expected: 4 },
@@ -691,6 +808,7 @@ const FIRST: Problem[] = [
       {
         python: 'a and b are each sorted from smallest to largest. Return one sorted list with every number from both, without calling sorted().',
         javascript: 'a and b are each sorted from smallest to largest. Return one sorted array with every number from both, without calling sort().',
+        php: 'a and b are each sorted from smallest to largest. Return one sorted array with every number from both, without calling sort().',
       },
     ],
     constraints: ['a and b each have 0 to 10⁴ numbers, sorted from smallest to largest.'],
@@ -698,11 +816,13 @@ const FIRST: Problem[] = [
       {
         python: 'Simplest: join the lists and sort them. That is O(n log n), and it wastes the fact that both are already sorted.',
         javascript: 'Simplest: join the arrays and sort them. That is O(n log n), and it wastes the fact that both are already sorted.',
+        php: 'Simplest: join the arrays and sort them. That is O(n log n), and it wastes the fact that both are already sorted.',
       },
       'Faster: keep an index i into a and j into b. Take whichever of a[i] and b[j] is smaller.',
       {
         python: 'When one list runs out, add the rest of the other.',
         javascript: 'When one array runs out, add the rest of the other: out.push(...a.slice(i)).',
+        php: 'When one array runs out, add the rest of the other: array_merge($out, array_slice($a, $i)).',
       },
     ],
     complexity: {
@@ -710,7 +830,7 @@ const FIRST: Problem[] = [
       space: 'O(1)',
       why: 'Here n is the length of a and b together. Every number is taken once. Apart from the output, only i and j are kept.',
     },
-    concepts: { python: ['two-pointers', 'lists', 'slicing'], javascript: ['two-pointers', 'lists', 'slicing', 'spread'] },
+    concepts: { python: ['two-pointers', 'lists', 'slicing'], javascript: ['two-pointers', 'lists', 'slicing', 'spread'], php: ['two-pointers', 'lists', 'slicing'] },
     functionName: 'merge',
     starters: {
       python: `def merge(a, b):
@@ -730,6 +850,18 @@ const FIRST: Problem[] = [
     break
   }
   return out
+}
+`,
+      php: `<?php
+function merge($a, $b) {
+    $i = 0;
+    $j = 0;
+    $out = [];
+    while ($i < count($a) && $j < count($b)) {
+        // take the smaller one
+        break;
+    }
+    return $out;
 }
 `,
     },
@@ -754,6 +886,7 @@ const FIRST: Problem[] = [
       {
         python: 'Fill a list where ways[i] = ways[i - 1] + ways[i - 2].',
         javascript: 'Fill an array where ways[i] = ways[i - 1] + ways[i - 2].',
+        php: 'Fill an array where ways[i] = ways[i - 1] + ways[i - 2].',
       },
     ],
     complexity: {
@@ -762,10 +895,11 @@ const FIRST: Problem[] = [
       why: {
         python: 'Each step is worked out once from the two before it. The ways list holds n + 1 numbers. Keeping only the last two in variables would make the space O(1).',
         javascript: 'Each step is worked out once from the two before it. The ways array holds n + 1 numbers. Keeping only the last two in variables would make the space O(1).',
+        php: 'Each step is worked out once from the two before it. The ways array holds n + 1 numbers. Keeping only the last two in variables would make the space O(1).',
       },
     },
     speed: SPEED.climbStairs,
-    concepts: { python: ['recursion', 'memoization', 'lists'], javascript: ['recursion', 'memoization', 'lists'] },
+    concepts: { python: ['recursion', 'memoization', 'lists'], javascript: ['recursion', 'memoization', 'lists'], php: ['recursion', 'memoization', 'lists'] },
     functionName: 'climbStairs',
     starters: {
       python: `def climbStairs(n):
@@ -780,6 +914,15 @@ const FIRST: Problem[] = [
     ways.push(0) // replace 0: how many ways to reach step i?
   }
   return ways[n]
+}
+`,
+      php: `<?php
+function climbStairs($n) {
+    $ways = [1, 1]; // ways to stand on step 0 and step 1
+    for ($i = 2; $i <= $n; $i++) {
+        $ways[] = 0; // replace 0: how many ways to reach step $i?
+    }
+    return $ways[$n];
 }
 `,
     },
@@ -806,17 +949,23 @@ const FIRST: Problem[] = [
       {
         python: 'At each number, either extend the run or start fresh: current = max(n, current + n). Track the best current you ever see.',
         javascript: 'At each number, either extend the run or start fresh: current = Math.max(n, current + n). Track the best current you ever see.',
+        php: 'At each number, either extend the run or start fresh: $current = max($n, $current + $n). Track the best $current you ever see.',
       },
     ],
     complexity: { time: 'O(n)', space: 'O(1)', why: 'One pass, deciding at each number whether to extend or start over. Only current and best are kept. (This is Kadane\'s algorithm.)' },
     speed: SPEED.maxSubArray,
-    concepts: { python: ['running-best', 'min-max-sum'], javascript: ['running-best', 'min-max-sum'] },
+    concepts: { python: ['running-best', 'min-max-sum'], javascript: ['running-best', 'min-max-sum'], php: ['running-best', 'min-max-sum'] },
     functionName: 'maxSubArray',
     starters: {
       python: `def maxSubArray(nums):
     pass
 `,
       javascript: `function maxSubArray(nums) {
+
+}
+`,
+      php: `<?php
+function maxSubArray($nums) {
 
 }
 `,
@@ -841,6 +990,7 @@ const FIRST: Problem[] = [
       {
         python: 'Simplest: from every start, extend right until a character repeats, keeping a set of what the stretch holds. That is O(n · k), where k is how many different characters there are.',
         javascript: 'Simplest: from every start, extend right until a character repeats, keeping a Set of what the stretch holds. That is O(n · k), where k is how many different characters there are.',
+        php: 'Simplest: from every start, extend right until a character repeats, keeping an array of the characters the stretch holds (as keys, so isset() checks fast). That is O(n · k), where k is how many different characters there are.',
       },
       'Faster: use a window from left to right. Grow it by moving right one character at a time.',
       'Remember where you last saw each character. If it is inside the window, move left just past it.',
@@ -852,16 +1002,22 @@ const FIRST: Problem[] = [
       why: {
         python: 'right moves n times and left only ever moves forward, so each character enters and leaves the window once. The dict holds one entry per different character: k of them, at most about 100 here.',
         javascript: 'right moves n times and left only ever moves forward, so each character enters and leaves the window once. The Map holds one entry per different character: k of them, at most about 100 here.',
+        php: 'right moves n times and left only ever moves forward, so each character enters and leaves the window once. The array of last positions holds one entry per different character: k of them, at most about 100 here.',
       },
     },
     speed: SPEED.lengthOfLongestSubstring,
-    concepts: { python: ['sliding-window', 'dicts', 'running-best'], javascript: ['sliding-window', 'dicts', 'running-best'] },
+    concepts: { python: ['sliding-window', 'dicts', 'running-best'], javascript: ['sliding-window', 'dicts', 'running-best'], php: ['sliding-window', 'dicts', 'running-best'] },
     functionName: 'lengthOfLongestSubstring',
     starters: {
       python: `def lengthOfLongestSubstring(s):
     pass
 `,
       javascript: `function lengthOfLongestSubstring(s) {
+
+}
+`,
+      php: `<?php
+function lengthOfLongestSubstring($s) {
 
 }
 `,
@@ -888,10 +1044,12 @@ const FIRST: Problem[] = [
       {
         python: 'Faster: two words are anagrams when their sorted letters match: "".join(sorted(word)). That makes a key you can look up.',
         javascript: 'Faster: two words are anagrams when their sorted letters match: [...word].sort().join(""). That makes a key you can look up.',
+        php: 'Faster: two words are anagrams when their sorted letters match: split the word with str_split(), sort() the letters, and implode() them back. That makes a key you can look up.',
       },
       {
         python: 'Use that as a dict key and append each word to its list.',
         javascript: 'Use that as a Map key and push each word onto its array, making the array the first time a key shows up.',
+        php: 'Use that as a key in an array of groups and add each word to its group: $groups[$key][] = $word makes the group the first time a key shows up.',
       },
     ],
     complexity: {
@@ -901,16 +1059,22 @@ const FIRST: Problem[] = [
       why: {
         python: 'n is the number of words and k the longest word. Each word is sorted once (k log k) and looked up once. The dict ends up holding every word.',
         javascript: 'n is the number of words and k the longest word. Each word is sorted once (k log k) and looked up once. The Map ends up holding every word.',
+        php: 'n is the number of words and k the longest word. Each word is sorted once (k log k) and looked up once. The $groups array ends up holding every word.',
       },
     },
     speed: SPEED.groupAnagrams,
-    concepts: { python: ['dicts', 'sorting', 'string-methods', 'defaultdict'], javascript: ['dicts', 'sorting', 'string-methods', 'group-by'] },
+    concepts: { python: ['dicts', 'sorting', 'string-methods', 'defaultdict'], javascript: ['dicts', 'sorting', 'string-methods', 'group-by'], php: ['dicts', 'sorting', 'string-methods', 'group-by'] },
     functionName: 'groupAnagrams',
     starters: {
       python: `def groupAnagrams(strs):
     pass
 `,
       javascript: `function groupAnagrams(strs) {
+
+}
+`,
+      php: `<?php
+function groupAnagrams($strs) {
 
 }
 `,

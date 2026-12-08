@@ -190,7 +190,7 @@ export function ProblemPanel({
       {call && (
         <div className="call">
           {problem.tests[caseIndex]?.name && <span className="muted">Case {caseIndex + 1}, {problem.tests[caseIndex].name}: </span>}
-          <code>{call}</code> returned <code>{result ? formatValue(result) : language === 'python' ? 'None' : 'undefined'}</code>
+          <code>{call}</code> returned <code>{result ? formatValue(result) : { python: 'None', javascript: 'undefined', php: 'null' }[language]}</code>
           {problem.io?.result && <span className="muted"> ({problem.io.result === 'tree' ? 'the tree, level by level' : 'the list, node by node'})</span>}
           {stale && <span className="muted"> (from the last version that compiled)</span>}
           {!stale && current && !current.passed && (
@@ -289,7 +289,7 @@ function Predict({
       <textarea
         value={guess}
         onChange={(e) => setGuess(e.target.value)}
-        placeholder={`Your guess: what it prints, one line per ${language === 'python' ? 'print' : 'console.log'}`}
+        placeholder={`Your guess: what it prints, one line per ${{ python: 'print', javascript: 'console.log', php: 'echo' }[language]}`}
         aria-label="Your guess"
         spellCheck={false}
       />

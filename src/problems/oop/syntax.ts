@@ -5,8 +5,8 @@ import type { SyntaxSnippet } from '../problems'
 // syntax without giving away the answer. Both languages for every problem.
 
 const snip = (python: string, javascript: string, pyCode: string, jsCode: string): SyntaxSnippet => ({
-  title: { python, javascript },
-  code: { python: pyCode.trim(), javascript: jsCode.trim() },
+  title: { python, javascript, php: '' },
+  code: { python: pyCode.trim(), javascript: jsCode.trim(), php: '' },
 })
 
 export const OOP_SYNTAX: Record<string, SyntaxSnippet> = {

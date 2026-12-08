@@ -18,10 +18,11 @@ const file = (name: string): string => {
   if (text === undefined) throw new Error(`oop: no file code/${name}`)
   return text
 }
-const both = (name: string): Record<Language, string> => ({ python: file(`${name}.py`), javascript: file(`${name}.js`) })
+// PHP versions come in the next step (the Objects picker is hidden in PHP until then).
+const both = (name: string): Record<Language, string> => ({ python: file(`${name}.py`), javascript: file(`${name}.js`), php: '' })
 
 /** A check written for each language: a function body that returns what to compare. */
-const check = (name: string, python: string, javascript: string, expected: unknown): TestCase => ({ name, args: [], run: { python, javascript }, expected })
+const check = (name: string, python: string, javascript: string, expected: unknown): TestCase => ({ name, args: [], run: { python, javascript, php: '' }, expected })
 
 /**
  * A check that something is refused: runs `setup`, tries `act`, and gives back "error" or
@@ -58,15 +59,15 @@ const medium = make('oop-medium', 'Medium')
 const port = make('oop-port', 'Medium')
 
 /** A Python and a JavaScript version of a sentence (camelCase names, true and null...). */
-const t = (python: string, javascript: string): Text => ({ python, javascript })
+const t = (python: string, javascript: string): Text => ({ python, javascript, php: '' })
 
 // ---------- The port capstone's pieces, built up one step at a time ----------
 
 type Piece = 'container' | 'yard' | 'ship' | 'crane' | 'port'
-const ext = { python: 'py', javascript: 'js' } as const
+const ext = { python: 'py', javascript: 'js', php: 'php' } as const
 /** Blank lines between classes: two in Python (its style guide), one in JavaScript. */
-const gap = { python: '\n\n\n', javascript: '\n\n' } as const
-const mark = { python: '#', javascript: '//' } as const
+const gap = { python: '\n\n\n', javascript: '\n\n', php: '\n\n' } as const
+const mark = { python: '#', javascript: '//', php: '//' } as const
 /** Lines switched off as comments, for the learner to switch back on (Ctrl+/) once their class exists. */
 const commentOut = (code: string, language: Language) =>
   code
@@ -88,10 +89,12 @@ const portCode = (language: Language, given: Piece[], stub: string | null, examp
 const portStep = (given: Piece[], stub: string, example: string): Record<Language, string> => ({
   python: portCode('python', given, stub, example),
   javascript: portCode('javascript', given, stub, example),
+  php: '',
 })
 const portAnswer = (upTo: Piece[], example: string): Record<Language, string> => ({
   python: portCode('python', upTo, null, example),
   javascript: portCode('javascript', upTo, null, example),
+  php: '',
 })
 
 /** Run code that sets up a port with an unloading ship Atlas (C1, C2) and a loading ship Borealis (C2). */
@@ -187,7 +190,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-first-class',
     title: 'Your First Class',
     classes: 'Dog',
-    concepts: { python: ['class-syntax', 'instances', 'constructor'], javascript: ['class-syntax', 'instances', 'constructor'] },
+    concepts: { python: ['class-syntax', 'instances', 'constructor'], javascript: ['class-syntax', 'instances', 'constructor'], php: [] },
     statement: [
       'A class is a blueprint, and each object made from it is one thing built from that blueprint, with its own data. Dog is the blueprint; Rex and Fido are two dogs.',
       t(
@@ -227,7 +230,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-counter',
     title: 'Methods That Change the Object',
     classes: 'Counter',
-    concepts: { python: ['methods', 'attributes', 'constructor'], javascript: ['methods', 'attributes', 'constructor'] },
+    concepts: { python: ['methods', 'attributes', 'constructor'], javascript: ['methods', 'attributes', 'constructor'], php: [] },
     statement: [
       'Objects remember. A method can change the object it was called on, and the change is still there the next time you look. That remembered data is the object\'s state.',
       'Write Counter: count starts at 0. increment() adds 1 and returns the new count, add(n) adds n and returns the new count, and reset() puts it back to 0.',
@@ -258,7 +261,7 @@ export const OOP_PROBLEMS: Problem[] = [
     title: 'The Shared Manifest',
     classes: '',
     kind: 'predict',
-    concepts: { python: ['instance-vs-class', 'mutable-default'], javascript: ['instance-vs-class', 'references-vs-copies'] },
+    concepts: { python: ['instance-vs-class', 'mutable-default'], javascript: ['instance-vs-class', 'references-vs-copies'], php: [] },
     statement: [
       t(
         'This is the starter from the port interview question: class Ship: manifest = []. Guess the three lines it prints, one per line, then check your guess and step through.',
@@ -291,7 +294,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-fix-manifest',
     title: 'Fix the Shared Manifest',
     classes: 'Ship',
-    concepts: { python: ['instance-vs-class', 'constructor'], javascript: ['instance-vs-class', 'constructor'] },
+    concepts: { python: ['instance-vs-class', 'constructor'], javascript: ['instance-vs-class', 'constructor'], php: [] },
     statement: [
       'Every Ship here shares one manifest, so loading one ship loads them all. Fix it so each ship has a manifest of its own, reached as ship.manifest.',
       'add(container) puts a container code on this ship\'s manifest, and count() says how many it has.',
@@ -328,7 +331,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-class-data',
     title: 'Class Data on Purpose',
     classes: 'Ship',
-    concepts: { python: ['instance-vs-class'], javascript: ['instance-vs-class'] },
+    concepts: { python: ['instance-vs-class'], javascript: ['instance-vs-class'], php: [] },
     statement: [
       'Sometimes one value really should be shared by every object: how many ships have been built, say. That belongs on the class.',
       t(
@@ -376,7 +379,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-composition',
     title: 'Objects Inside Objects',
     classes: 'Container,Truck',
-    concepts: { python: ['composition', 'classes'], javascript: ['composition', 'classes'] },
+    concepts: { python: ['composition', 'classes'], javascript: ['composition', 'classes'], php: [] },
     statement: [
       'A truck has containers. When one object holds others like this, it is called composition: you build bigger things out of smaller objects, the way a ship holds a manifest and a port holds a yard.',
       t(
@@ -419,7 +422,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-printing',
     title: 'Printing and Comparing Objects',
     classes: 'Container',
-    concepts: { python: ['dunder-methods', 'is-vs-equals', 'isinstance'], javascript: ['to-string', 'references-vs-copies', 'isinstance'] },
+    concepts: { python: ['dunder-methods', 'is-vs-equals', 'isinstance'], javascript: ['to-string', 'references-vs-copies', 'isinstance'], php: [] },
     statement: [
       t(
         'By default an object prints as something like <__main__.Container object at 0x10...>, and two containers with the same code are not ==, because == falls back to "is it the very same object?".',
@@ -456,7 +459,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-bank-account',
     title: 'Bank Account',
     classes: 'BankAccount',
-    concepts: { python: ['raise-errors', 'encapsulation'], javascript: ['raise-errors', 'encapsulation'] },
+    concepts: { python: ['raise-errors', 'encapsulation'], javascript: ['raise-errors', 'encapsulation'], php: [] },
     statement: [
       'The classic first model. An account has an owner, a balance and a history, and its methods are the only way the balance changes, so they can check every change. Keeping the rules inside the object like this is called encapsulation.',
       t(
@@ -504,7 +507,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-library',
     title: 'Library Checkout',
     classes: 'Book,Library',
-    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'] },
+    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'], php: [] },
     statement: [
       'Two classes working together: Book holds one book\'s data, and Library holds the books and the rules for lending them.',
       t(
@@ -561,7 +564,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-parking-lot',
     title: 'Parking Lot',
     classes: 'ParkingLot',
-    concepts: { python: ['raise-errors', 'dicts'], javascript: ['raise-errors', 'map-vs-object'] },
+    concepts: { python: ['raise-errors', 'dicts'], javascript: ['raise-errors', 'map-vs-object'], php: [] },
     statement: [
       'A favorite interview model. ParkingLot(size) has spots numbered 1 to size.',
       t(
@@ -595,7 +598,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-warehouse',
     title: 'Warehouse Stock',
     classes: 'Warehouse',
-    concepts: { python: ['raise-errors', 'dicts'], javascript: ['raise-errors', 'map-vs-object'] },
+    concepts: { python: ['raise-errors', 'dicts'], javascript: ['raise-errors', 'map-vs-object'], php: [] },
     statement: [
       'A store of things by name, with counts. This is a little container yard in disguise, and the shape comes back in the port capstone.',
       t(
@@ -639,7 +642,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-shapes',
     title: 'Shapes: Inheritance',
     classes: 'Shape,Circle,Rectangle,Square',
-    concepts: { python: ['inheritance', 'super', 'classes'], javascript: ['inheritance', 'super', 'classes'] },
+    concepts: { python: ['inheritance', 'super', 'classes'], javascript: ['inheritance', 'super', 'classes'], php: [] },
     statement: [
       'Inheritance: a class can be a special kind of another class. A Circle is a Shape, so it gets everything Shape has (like describe) and adds what makes it different (its own area). A Square is a Rectangle with equal sides.',
       t(
@@ -683,7 +686,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-hotel',
     title: 'Hotel Bookings',
     classes: 'Hotel',
-    concepts: { python: ['composition', 'single-responsibility', 'intervals'], javascript: ['composition', 'single-responsibility', 'intervals'] },
+    concepts: { python: ['composition', 'single-responsibility', 'intervals'], javascript: ['composition', 'single-responsibility', 'intervals'], php: [] },
     statement: [
       'A manager class: Hotel keeps the rooms and the bookings, and enforces the rule that a room can\'t be booked twice for the same night. The starter only lists what the tests use; the classes inside are up to you.',
       'Days are whole numbers. A stay from check-in to check-out covers the nights check-in up to the night before check-out, so one guest can check out on the day the next checks in.',
@@ -747,7 +750,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-vending',
     title: 'Vending Machine',
     classes: 'VendingMachine',
-    concepts: { python: ['raise-errors', 'encapsulation'], javascript: ['raise-errors', 'encapsulation'] },
+    concepts: { python: ['raise-errors', 'encapsulation'], javascript: ['raise-errors', 'encapsulation'], php: [] },
     statement: [
       'A machine with state: what\'s in each slot, and how much money has been put in. Every method either changes that state by the rules or refuses. The starter lists what the tests use.',
     ],
@@ -787,7 +790,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-cart',
     title: 'Shopping Cart',
     classes: 'Cart',
-    concepts: { python: ['composition', 'single-responsibility'], javascript: ['composition', 'single-responsibility'] },
+    concepts: { python: ['composition', 'single-responsibility'], javascript: ['composition', 'single-responsibility'], php: [] },
     statement: [
       'A cart with lines (item, price, quantity), a bulk discount and a coupon. The rules are small, but they interact, which is where a good split into objects pays off. The starter lists what the tests use.',
     ],
@@ -819,7 +822,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-scheduler',
     title: 'Task Scheduler',
     classes: 'TaskScheduler',
-    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'] },
+    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'], php: [] },
     statement: [
       'Tasks wait with a priority, and the scheduler always hands out the most important one next, oldest first among equals. The starter lists what the tests use.',
     ],
@@ -860,7 +863,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-port-1-nouns',
     title: 'Port 1: Nouns and Verbs',
     classes: 'Container,Yard,Ship,Crane,Port',
-    concepts: { python: ['nouns-and-verbs', 'classes'], javascript: ['nouns-and-verbs', 'classes'] },
+    concepts: { python: ['nouns-and-verbs', 'classes'], javascript: ['nouns-and-verbs', 'classes'], php: [] },
     statement: [
       'The interview question: "You manage a port for container ships. A ship has a manifest specifying the containers to load or unload at your port. A cargo ship comes into port and only unloads containers into the container yard by crane. A cargo ship comes into port and only loads containers from the container yard by crane. All data is kept in memory."',
       'Don\'t write logic yet. First, read the story and underline the nouns: port, ship, manifest, container, yard, crane. Nouns that hold data or do things become classes. Then the verbs: comes into port, loads, unloads. Verbs become methods, on the class that owns the data they change.',
@@ -871,8 +874,8 @@ export const OOP_PROBLEMS: Problem[] = [
       t('An empty method is def take(self, code): pass.', 'An empty method is take(code) {}.'),
       'Manifest is a noun but not a class: it\'s only a list of container codes, with no behavior of its own. A plain list is enough.',
     ],
-    starters: { python: file('port/nouns.starter.py'), javascript: file('port/nouns.starter.js') },
-    answer: { python: file('port/nouns.answer.py'), javascript: file('port/nouns.answer.js') },
+    starters: { python: file('port/nouns.starter.py'), javascript: file('port/nouns.starter.js'), php: '' },
+    answer: { python: file('port/nouns.answer.py'), javascript: file('port/nouns.answer.js'), php: '' },
     design: [
       'Port is the coordinator: it\'s what the rest of the program talks to (ships arrive, get processed, depart), and it owns the yard, the crane and the docked ships.',
       'Crane could have been a method on Port. Giving it its own class keeps Port short, gives the move rules one home, and makes "the port gets a second crane" an easy change later. In an interview, say a trade-off like this out loud; there\'s rarely one right answer.',
@@ -915,7 +918,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-port-2-yard',
     title: 'Port 2: Container and Yard',
     classes: 'Container,Yard',
-    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'] },
+    concepts: { python: ['composition', 'raise-errors'], javascript: ['composition', 'raise-errors'], php: [] },
     statement: [
       'Start with the smallest pieces, the ones that depend on nothing else. Container is just data: a code like "C1" and a weight. Yard is where containers wait on land.',
       t(
@@ -966,7 +969,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-port-3-ship',
     title: 'Port 3: Ship',
     classes: 'Container,Ship',
-    concepts: { python: ['instance-vs-class', 'raise-errors'], javascript: ['instance-vs-class', 'raise-errors'] },
+    concepts: { python: ['instance-vs-class', 'raise-errors'], javascript: ['instance-vs-class', 'raise-errors'], php: [] },
     statement: [
       'A ship comes in either to unload or to load, never both, so it keeps a mode: "unload" or "load". Its manifest is a list of container codes. An unloading ship arrives with cargo: the Container objects to take off.',
       t(
@@ -1040,7 +1043,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-port-4-crane',
     title: 'Port 4: Crane',
     classes: 'Container,Yard,Ship,Crane',
-    concepts: { python: ['single-responsibility', 'raise-errors'], javascript: ['single-responsibility', 'raise-errors'] },
+    concepts: { python: ['single-responsibility', 'raise-errors'], javascript: ['single-responsibility', 'raise-errors'], php: [] },
     statement: [
       'The crane moves one container at a time: unload(ship, yard, code) from a ship into the yard, load(ship, yard, code) from the yard onto a ship. It counts its moves.',
       'The rule that matters: a refused move changes nothing. If the crane takes a container off a ship and only then finds the yard won\'t accept it, the container is lost. So check everything that could go wrong first, then move.',
@@ -1114,7 +1117,7 @@ export const OOP_PROBLEMS: Problem[] = [
     id: 'oop-port-5-port',
     title: 'Port 5: The Port',
     classes: 'Container,Yard,Ship,Crane,Port',
-    concepts: { python: ['single-responsibility', 'composition'], javascript: ['single-responsibility', 'composition'] },
+    concepts: { python: ['single-responsibility', 'composition'], javascript: ['single-responsibility', 'composition'], php: [] },
     statement: [
       'The last piece is the coordinator. A Port has a yard, a crane, the ships docked now (by name), and a log of what happened.',
       t(
@@ -1143,6 +1146,7 @@ export const OOP_PROBLEMS: Problem[] = [
     concepts: {
       python: ['nouns-and-verbs', 'single-responsibility', 'instance-vs-class', 'class-syntax'],
       javascript: ['nouns-and-verbs', 'single-responsibility', 'instance-vs-class', 'class-syntax'],
+      php: [],
     },
     statement: [
       'The interview question, as asked, from the blank starter. This time nothing is given: plan the classes, then build and test them. The comments say which names the tests use, the way an interviewer would agree them with you.',
@@ -1153,7 +1157,7 @@ export const OOP_PROBLEMS: Problem[] = [
       t('First fix the trap in the starter: the manifest goes in __init__ (self.manifest = list(manifest)), not in the class body.', 'First fix the trap in the starter: the manifest belongs to each ship (this.manifest = [...manifest]), not to the class.'),
       'Build bottom-up (Container, Yard, Ship, Crane, Port) and run the tests as you go: the early ones only need Ship.',
     ],
-    starters: { python: file('port/full.starter.py'), javascript: file('port/full.starter.js') },
+    starters: { python: file('port/full.starter.py'), javascript: file('port/full.starter.js'), php: '' },
     answer: portAnswer(['container', 'yard', 'ship', 'crane', 'port'], 'port'),
     design: [
       'This is the same design as steps 1 to 5. In the interview, the order matters as much as the code: restate the problem, list the nouns and verbs, sketch the classes and what each one owns, point out the shared manifest bug, then write the code bottom-up and walk through an example (one ship unloading, one loading).',
@@ -1165,3 +1169,6 @@ export const OOP_PROBLEMS: Problem[] = [
     ],
   }),
 ]
+
+/** The object problems in a language. PHP's arrive in the next step; until then PHP has none. */
+export const oopProblems = (language: Language): Problem[] => (language === 'php' ? [] : OOP_PROBLEMS)

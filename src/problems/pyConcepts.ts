@@ -11,7 +11,7 @@ const concept = (
   p: Omit<Problem, 'starters' | 'track' | 'concepts' | 'group'> & { starter: string; concepts: string[]; group: ConceptGroup },
 ): Problem => {
   const { starter, concepts, ...rest } = p
-  return { ...rest, track: 'py-concepts', concepts: { python: concepts, javascript: [] }, starters: { python: starter, javascript: '' } }
+  return { ...rest, track: 'py-concepts', concepts: { python: concepts, javascript: [], php: [] }, starters: { python: starter, javascript: '', php: '' } }
 }
 
 /** A test's `run` code, one argument per line, so it can hold a def or a with block. */

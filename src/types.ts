@@ -1,13 +1,14 @@
-// Mirrors the JSON produced by src/python/tracer.py, and by src/js/runtime.ts for JavaScript.
+// Mirrors the JSON produced by src/python/tracer.py, by src/js/runtime.ts for JavaScript, and by src/php/runtime.php for PHP.
 
-export type Language = 'python' | 'javascript'
+export type Language = 'python' | 'javascript' | 'php'
 
 /** What the editor holds: one of the traced languages, or SQL (its own workspace in src/sql). */
 export type Subject = Language | 'sql'
 
 /**
- * A traced value. JavaScript values also carry `t`, their type as JavaScript names it
- * (`number`, `Array`, `Map`, a class name, ...); Python values leave it out.
+ * A traced value. JavaScript and PHP values also carry `t`, their type as that language names it
+ * (`number`, `Array`, `Map` in JavaScript; `int`, `array`, `SplStack` in PHP; a class name, ...);
+ * Python values leave it out.
  */
 export type Value = { t?: string } & (
   | { type: 'prim'; repr: string; value?: string | number | boolean | null }

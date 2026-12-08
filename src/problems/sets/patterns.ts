@@ -194,6 +194,7 @@ export const PATTERNS: Problem[] = [
       {
         python: 'Return True if any number appears at least twice in nums, and False if every number is different.',
         javascript: 'Return true if any number appears at least twice in nums, and false if every number is different.',
+        php: 'Return true if any number appears at least twice in nums, and false if every number is different.',
       },
     ],
     constraints: ['nums has 1 to 10⁵ numbers', '-10⁹ ≤ nums[i] ≤ 10⁹'],
@@ -202,10 +203,12 @@ export const PATTERNS: Problem[] = [
       {
         python: 'Faster: keep a set of the numbers you have already seen. Checking "n in seen" takes the same time however big the set is.',
         javascript: 'Faster: keep a Set of the numbers you have already seen. seen.has(n) takes the same time however big the Set is.',
+        php: 'Faster: keep an array $seen whose keys are the numbers you have already seen. isset($seen[$n]) takes the same time however big the array is.',
       },
       {
         python: 'For each number: if it is already in seen, you found a repeat and can return True right away. Otherwise add it.',
         javascript: 'For each number: if seen already has it, you found a repeat and can return true right away. Otherwise add it.',
+        php: 'For each number: if seen already has it, you found a repeat and can return true right away. Otherwise add it.',
       },
     ],
     complexity: {
@@ -214,10 +217,11 @@ export const PATTERNS: Problem[] = [
       why: {
         python: 'One pass, and each set check or add takes the same time whatever the size. When every number is different, the set ends up holding all n of them.',
         javascript: 'One pass, and each Set check or add takes the same time whatever the size. When every number is different, the Set ends up holding all n of them.',
+        php: 'One pass, and each isset check or add takes the same time whatever the size. When every number is different, $seen ends up holding all n of them.',
       },
     },
     speed: SPEED.containsDuplicate,
-    concepts: { python: ['sets', 'membership', 'early-return'], javascript: ['sets', 'membership', 'early-return'] },
+    concepts: { python: ['sets', 'membership', 'early-return'], javascript: ['sets', 'membership', 'early-return'], php: ['sets', 'membership', 'early-return'] },
     functionName: 'containsDuplicate',
     starters: {
       python: `def containsDuplicate(nums):
@@ -233,6 +237,15 @@ export const PATTERNS: Problem[] = [
     // seen n before? if not, remember it
   }
   return false
+}
+`,
+      php: `<?php
+function containsDuplicate($nums) {
+    $seen = [];
+    foreach ($nums as $n) {
+        // seen $n before? if not, remember it: $seen[$n] = true;
+    }
+    return false;
 }
 `,
     },
@@ -253,6 +266,7 @@ export const PATTERNS: Problem[] = [
       {
         python: 'Return a list answer where answer[i] is the product of every number in nums except nums[i].',
         javascript: 'Return an array answer where answer[i] is the product of every number in nums except nums[i].',
+        php: 'Return an array answer where answer[i] is the product of every number in nums except nums[i].',
       },
       'Do it without division (dividing breaks when a number is 0).',
       'For [1, 2, 3, 4] the answer is [24, 12, 8, 6].',
@@ -274,16 +288,22 @@ export const PATTERNS: Problem[] = [
       why: {
         python: 'Two passes over nums. Apart from the answer list, only the two running products are kept.',
         javascript: 'Two passes over nums. Apart from the answer array, only the two running products are kept.',
+        php: 'Two passes over nums. Apart from the answer array, only the two running products are kept.',
       },
     },
     speed: SPEED.productExceptSelf,
-    concepts: { python: ['prefix-sum', 'for-index', 'range'], javascript: ['prefix-sum', 'for-index', 'for-count'] },
+    concepts: { python: ['prefix-sum', 'for-index', 'range'], javascript: ['prefix-sum', 'for-index', 'for-count'], php: ['prefix-sum', 'for-index', 'for-count'] },
     functionName: 'productExceptSelf',
     starters: {
       python: `def productExceptSelf(nums):
     pass
 `,
       javascript: `function productExceptSelf(nums) {
+
+}
+`,
+      php: `<?php
+function productExceptSelf($nums) {
 
 }
 `,
@@ -314,13 +334,18 @@ export const PATTERNS: Problem[] = [
     ],
     complexity: { time: 'O(n)', space: 'O(1)', why: 'Each step moves one pointer inward, so after n steps they meet. Only the two pointers and the best so far are kept.' },
     speed: SPEED.maxArea,
-    concepts: { python: ['two-pointers', 'running-best', 'min-max-sum'], javascript: ['two-pointers', 'running-best', 'min-max-sum'] },
+    concepts: { python: ['two-pointers', 'running-best', 'min-max-sum'], javascript: ['two-pointers', 'running-best', 'min-max-sum'], php: ['two-pointers', 'running-best', 'min-max-sum'] },
     functionName: 'maxArea',
     starters: {
       python: `def maxArea(height):
     pass
 `,
       javascript: `function maxArea(height) {
+
+}
+`,
+      php: `<?php
+function maxArea($height) {
 
 }
 `,
@@ -343,6 +368,7 @@ export const PATTERNS: Problem[] = [
       {
         python: 'Return them as a list of triplets. Write each triplet from smallest to largest, like [-1, 0, 1]. The triplets can come in any order, but the same triplet must not appear twice.',
         javascript: 'Return them as an array of triplets. Write each triplet from smallest to largest, like [-1, 0, 1]. The triplets can come in any order, but the same triplet must not appear twice.',
+        php: 'Return them as an array of triplets. Write each triplet from smallest to largest, like [-1, 0, 1]. The triplets can come in any order, but the same triplet must not appear twice.',
       },
     ],
     constraints: ['nums has 3 to 3,000 numbers', '-10⁵ ≤ nums[i] ≤ 10⁵'],
@@ -350,6 +376,7 @@ export const PATTERNS: Problem[] = [
       {
         python: 'Simplest: try every three positions with three loops, and keep the sorted triplets in a set so repeats are dropped. That is O(n³).',
         javascript: 'Simplest: try every three positions with three loops, and drop repeats by keeping a Set of keys like "-1,0,1". That is O(n³).',
+        php: 'Simplest: try every three positions with three loops, and drop repeats by keeping an array keyed by strings like "-1,0,1" (implode(",", $triplet)). That is O(n³).',
       },
       'Faster: sort nums first. Then fix the first number, and the other two must add up to minus that number.',
       'In a sorted range, find a pair with a given sum using two pointers: one at each end. Sum too small? Move the left one right. Too big? Move the right one left.',
@@ -361,13 +388,18 @@ export const PATTERNS: Problem[] = [
       why: 'Sorting is O(n log n). Then for each first number the two pointers sweep the rest once: n sweeps of about n steps. Apart from the answer, only a few pointers are kept (sorting itself may use a little memory).',
     },
     speed: SPEED.threeSum,
-    concepts: { python: ['sort-first', 'two-pointers', 'nested-loops', 'while'], javascript: ['sort-first', 'two-pointers', 'nested-loops', 'while'] },
+    concepts: { python: ['sort-first', 'two-pointers', 'nested-loops', 'while'], javascript: ['sort-first', 'two-pointers', 'nested-loops', 'while'], php: ['sort-first', 'two-pointers', 'nested-loops', 'while'] },
     functionName: 'threeSum',
     starters: {
       python: `def threeSum(nums):
     pass
 `,
       javascript: `function threeSum(nums) {
+
+}
+`,
+      php: `<?php
+function threeSum($nums) {
 
 }
 `,
@@ -401,13 +433,18 @@ export const PATTERNS: Problem[] = [
       why: 'right moves n times and left only ever moves forward, so each number joins and leaves the window once. Only the sum, two indexes and the best length are kept.',
     },
     speed: SPEED.minSubArrayLen,
-    concepts: { python: ['sliding-window', 'running-best', 'while'], javascript: ['sliding-window', 'running-best', 'while'] },
+    concepts: { python: ['sliding-window', 'running-best', 'while'], javascript: ['sliding-window', 'running-best', 'while'], php: ['sliding-window', 'running-best', 'while'] },
     functionName: 'minSubArrayLen',
     starters: {
       python: `def minSubArrayLen(target, nums):
     pass
 `,
       javascript: `function minSubArrayLen(target, nums) {
+
+}
+`,
+      php: `<?php
+function minSubArrayLen($target, $nums) {
 
 }
 `,
@@ -443,16 +480,22 @@ export const PATTERNS: Problem[] = [
       why: {
         python: 'right moves n times and left only moves forward. The dict of counts never holds more than 26 letters, however long s is.',
         javascript: 'right moves n times and left only moves forward. The Map of counts never holds more than 26 letters, however long s is.',
+        php: 'right moves n times and left only moves forward. The array of counts never holds more than 26 letters, however long s is.',
       },
     },
     speed: SPEED.characterReplacement,
-    concepts: { python: ['sliding-window', 'counting', 'dicts', 'running-best'], javascript: ['sliding-window', 'counting', 'dicts', 'running-best'] },
+    concepts: { python: ['sliding-window', 'counting', 'dicts', 'running-best'], javascript: ['sliding-window', 'counting', 'dicts', 'running-best'], php: ['sliding-window', 'counting', 'dicts', 'running-best'] },
     functionName: 'characterReplacement',
     starters: {
       python: `def characterReplacement(s, k):
     pass
 `,
       javascript: `function characterReplacement(s, k) {
+
+}
+`,
+      php: `<?php
+function characterReplacement($s, $k) {
 
 }
 `,
@@ -475,6 +518,7 @@ export const PATTERNS: Problem[] = [
       {
         python: 'temperatures[i] is the temperature on day i. Return a list answer where answer[i] is how many days you wait after day i for a warmer day, or 0 if no warmer day comes.',
         javascript: 'temperatures[i] is the temperature on day i. Return an array answer where answer[i] is how many days you wait after day i for a warmer day, or 0 if no warmer day comes.',
+        php: 'temperatures[i] is the temperature on day i. Return an array answer where answer[i] is how many days you wait after day i for a warmer day, or 0 if no warmer day comes.',
       },
       'For [73, 74, 75, 71, 69, 72, 76, 73] the answer is [1, 1, 4, 2, 1, 1, 0, 0].',
     ],
@@ -484,6 +528,7 @@ export const PATTERNS: Problem[] = [
       {
         python: 'Faster: keep a stack of the days still waiting for a warmer day. Store indexes, so you can work out the wait.',
         javascript: 'Faster: keep a stack (an array) of the days still waiting for a warmer day. Store indexes, so you can work out the wait.',
+        php: 'Faster: keep a stack (an array) of the days still waiting for a warmer day. Store indexes, so you can work out the wait.',
       },
       'The waiting days on the stack get cooler from bottom to top. When today is warmer than the top, that day has its answer: today minus its index. Pop it and check the next one.',
       'Then put today on the stack. Days left on the stack at the end never get warmer, so they stay 0.',
@@ -494,13 +539,18 @@ export const PATTERNS: Problem[] = [
       why: 'Each day goes on the stack once and comes off at most once, so all the popping adds up to n. On a long cold spell the stack holds almost every day.',
     },
     speed: SPEED.dailyTemperatures,
-    concepts: { python: ['monotonic-stack', 'stack', 'for-index', 'while'], javascript: ['monotonic-stack', 'stack', 'for-index', 'while'] },
+    concepts: { python: ['monotonic-stack', 'stack', 'for-index', 'while'], javascript: ['monotonic-stack', 'stack', 'for-index', 'while'], php: ['monotonic-stack', 'stack', 'for-index', 'while'] },
     functionName: 'dailyTemperatures',
     starters: {
       python: `def dailyTemperatures(temperatures):
     pass
 `,
       javascript: `function dailyTemperatures(temperatures) {
+
+}
+`,
+      php: `<?php
+function dailyTemperatures($temperatures) {
 
 }
 `,
@@ -535,13 +585,18 @@ export const PATTERNS: Problem[] = [
       why: 'Each look throws away half of what is left, just like plain binary search. Only lo, hi and mid are kept.',
     },
     speed: SPEED.searchRotated,
-    concepts: { python: ['binary-search', 'while', 'math'], javascript: ['binary-search', 'while', 'math'] },
+    concepts: { python: ['binary-search', 'while', 'math'], javascript: ['binary-search', 'while', 'math'], php: ['binary-search', 'while', 'math'] },
     functionName: 'searchRotated',
     starters: {
       python: `def searchRotated(nums, target):
     pass
 `,
       javascript: `function searchRotated(nums, target) {
+
+}
+`,
+      php: `<?php
+function searchRotated($nums, $target) {
 
 }
 `,
@@ -570,6 +625,7 @@ export const PATTERNS: Problem[] = [
       {
         python: 'Sort the intervals by start first: intervals.sort(). Then any interval that overlaps another one comes right after a run it belongs to.',
         javascript: 'Sort the intervals by start first: intervals.sort((a, b) => a[0] - b[0]). Then any interval that overlaps another one comes right after a run it belongs to.',
+        php: 'Sort the intervals by start first: sort($intervals) compares arrays item by item, so it sorts by start. Then any interval that overlaps another one comes right after a run it belongs to.',
       },
       'Walk through them and compare each one with the last interval in your answer.',
       'If it starts at or before the end of that last one, they overlap: stretch the last one\'s end to the bigger of the two ends. Otherwise add it as a new interval.',
@@ -579,13 +635,18 @@ export const PATTERNS: Problem[] = [
       space: 'O(1)',
       why: 'Sorting takes O(n log n); the walk after it is one pass. Apart from the answer, nothing grows with n (sorting itself may use some memory).',
     },
-    concepts: { python: ['intervals', 'sort-first', 'sorting', 'lists'], javascript: ['intervals', 'sort-first', 'sorting', 'lists'] },
+    concepts: { python: ['intervals', 'sort-first', 'sorting', 'lists'], javascript: ['intervals', 'sort-first', 'sorting', 'lists'], php: ['intervals', 'sort-first', 'sorting', 'lists'] },
     functionName: 'mergeIntervals',
     starters: {
       python: `def mergeIntervals(intervals):
     pass
 `,
       javascript: `function mergeIntervals(intervals) {
+
+}
+`,
+      php: `<?php
+function mergeIntervals($intervals) {
 
 }
 `,
@@ -621,13 +682,18 @@ export const PATTERNS: Problem[] = [
       space: 'O(1)',
       why: 'Each interval is looked at once. Apart from the answer, only an index and the growing newInterval are kept.',
     },
-    concepts: { python: ['intervals', 'while', 'lists', 'min-max-sum'], javascript: ['intervals', 'while', 'lists', 'min-max-sum'] },
+    concepts: { python: ['intervals', 'while', 'lists', 'min-max-sum'], javascript: ['intervals', 'while', 'lists', 'min-max-sum'], php: ['intervals', 'while', 'lists', 'min-max-sum'] },
     functionName: 'insertInterval',
     starters: {
       python: `def insertInterval(intervals, newInterval):
     pass
 `,
       javascript: `function insertInterval(intervals, newInterval) {
+
+}
+`,
+      php: `<?php
+function insertInterval($intervals, $newInterval) {
 
 }
 `,
@@ -657,6 +723,7 @@ export const PATTERNS: Problem[] = [
       {
         python: 'The best up to house i is max(best up to i - 1, best up to i - 2 + nums[i]). You only ever need the last two of those, so two variables are enough.',
         javascript: 'The best up to house i is Math.max(best up to i - 1, best up to i - 2 + nums[i]). You only ever need the last two of those, so two variables are enough.',
+        php: 'The best up to house i is max(best up to i - 1, best up to i - 2 + $nums[$i]). You only ever need the last two of those, so two variables are enough.',
       },
     ],
     complexity: {
@@ -665,16 +732,22 @@ export const PATTERNS: Problem[] = [
       why: {
         python: 'One pass, with the same small amount of work per house. Only the last two best totals are kept. (A list of every best total would be O(n) space.)',
         javascript: 'One pass, with the same small amount of work per house. Only the last two best totals are kept. (An array of every best total would be O(n) space.)',
+        php: 'One pass, with the same small amount of work per house. Only the last two best totals are kept. (An array of every best total would be O(n) space.)',
       },
     },
     speed: SPEED.rob,
-    concepts: { python: ['dp-1d', 'recursion', 'memoization', 'min-max-sum'], javascript: ['dp-1d', 'recursion', 'memoization', 'min-max-sum'] },
+    concepts: { python: ['dp-1d', 'recursion', 'memoization', 'min-max-sum'], javascript: ['dp-1d', 'recursion', 'memoization', 'min-max-sum'], php: ['dp-1d', 'recursion', 'memoization', 'min-max-sum'] },
     functionName: 'rob',
     starters: {
       python: `def rob(nums):
     pass
 `,
       javascript: `function rob(nums) {
+
+}
+`,
+      php: `<?php
+function rob($nums) {
 
 }
 `,
@@ -703,6 +776,7 @@ export const PATTERNS: Problem[] = [
       {
         python: 'Keep a list best where best[a] is the fewest coins for a, starting at infinity (float("inf")) except best[0] = 0. For each a and each coin c ≤ a: best[a] = min(best[a], best[a - c] + 1).',
         javascript: 'Keep an array best where best[a] is the fewest coins for a, starting at Infinity except best[0] = 0. For each a and each coin c ≤ a: best[a] = Math.min(best[a], best[a - c] + 1).',
+        php: 'Keep an array $best where $best[$a] is the fewest coins for a, starting at INF except $best[0] = 0. For each a and each coin c ≤ a: $best[$a] = min($best[$a], $best[$a - $c] + 1).',
       },
       'Greedy (always take the biggest coin) does not work: with coins [1, 3, 4] and amount 6 it picks 4 + 1 + 1, but 3 + 3 is fewer.',
     ],
@@ -713,16 +787,22 @@ export const PATTERNS: Problem[] = [
       why: {
         python: 'a is amount and k is how many coins there are. Each of the a amounts tries every coin once. The best list holds a + 1 numbers.',
         javascript: 'a is amount and k is how many coins there are. Each of the a amounts tries every coin once. The best array holds a + 1 numbers.',
+        php: 'a is amount and k is how many coins there are. Each of the a amounts tries every coin once. The best array holds a + 1 numbers.',
       },
     },
     speed: SPEED.coinChange,
-    concepts: { python: ['dp-1d', 'recursion', 'memoization', 'nested-loops'], javascript: ['dp-1d', 'recursion', 'memoization', 'nested-loops'] },
+    concepts: { python: ['dp-1d', 'recursion', 'memoization', 'nested-loops'], javascript: ['dp-1d', 'recursion', 'memoization', 'nested-loops'], php: ['dp-1d', 'recursion', 'memoization', 'nested-loops'] },
     functionName: 'coinChange',
     starters: {
       python: `def coinChange(coins, amount):
     pass
 `,
       javascript: `function coinChange(coins, amount) {
+
+}
+`,
+      php: `<?php
+function coinChange($coins, $amount) {
 
 }
 `,

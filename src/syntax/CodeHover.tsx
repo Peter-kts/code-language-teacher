@@ -5,6 +5,7 @@ import { formatValue, typeLabel } from '../viz/format'
 import { cardFor } from './cards'
 import { builtinAt, nameAt, type Builtin } from './builtins'
 import { jsBuiltinAt } from './jsBuiltins'
+import { phpBuiltinAt } from './phpBuiltins'
 import { sqlKeywordAt } from '../sql/keywords'
 import { SQL_CARDS } from '../sql/cards'
 
@@ -94,7 +95,14 @@ export function CodeHover({
     }
     const targetAt = (line: string, column: number): { target: Target; start: number } | null => {
       const language = languageRef.current
-      const builtin = language === 'python' ? builtinAt(line, column) : language === 'sql' ? sqlKeywordAt(line, column) : jsBuiltinAt(line, column)
+      const builtin =
+        language === 'python'
+          ? builtinAt(line, column)
+          : language === 'sql'
+            ? sqlKeywordAt(line, column)
+            : language === 'php'
+              ? phpBuiltinAt(line, column)
+              : jsBuiltinAt(line, column)
       if (builtin) return { target: { kind: 'builtin', builtin: builtin.builtin }, start: builtin.start }
       if (language === 'sql') return null
       const name = nameAt(line, column, language)

@@ -126,7 +126,10 @@ export function nameAt(line: string, column: number, language: Language = 'pytho
     if (column < start) return null
     if (column >= end) continue
     if (!codeMask(line, language)[start]) return null
-    return { name: m[0], start, end, afterDot: line.slice(0, start).trimEnd().endsWith('.') }
+    // A property after a dot (PHP: after -> or ::, since its . joins strings) belongs to something else: `xs.length`, `$node->next`.
+    const before = line.slice(0, start).trimEnd()
+    const afterDot = language === 'php' ? before.endsWith('->') || before.endsWith('::') : before.endsWith('.')
+    return { name: m[0], start, end, afterDot }
   }
   return null
 }

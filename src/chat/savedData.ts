@@ -1,7 +1,7 @@
-import { dataBlockText, readDataBlock } from '../../server/playground.mjs'
+import { codeStart, dataBlockText, readDataBlock } from '../../server/playground.mjs'
 import type { Language } from '../types'
 
-// The data block the chat put in the Python or JavaScript playground, saved in this browser so it is
+// The data block the chat put in the Python, JavaScript or PHP playground, saved in this browser so it is
 // still there after a reload, like the SQL data the chat changes. Only the block is kept, not the rest
 // of the playground's code.
 
@@ -12,7 +12,7 @@ export function loadSavedData(storage?: Pick<Storage, 'getItem'>): Partial<Recor
     const saved = JSON.parse((storage ?? globalThis.localStorage)?.getItem(SAVED_DATA_KEY) ?? 'null') as unknown
     if (!saved || typeof saved !== 'object') return {}
     const out: Partial<Record<Language, string>> = {}
-    for (const language of ['python', 'javascript'] as const) {
+    for (const language of ['python', 'javascript', 'php'] as const) {
       const text = (saved as Record<string, unknown>)[language]
       if (typeof text === 'string' && readDataBlock(text, language).entries.length) out[language] = text
     }
@@ -41,5 +41,8 @@ export function saveData(language: Language, code: string, storage?: Pick<Storag
 export function withSavedData(code: string, language: Language, saved: Partial<Record<Language, string>>): string {
   const block = saved[language]
   if (!block || dataBlockText(code, language) !== null) return code
-  return `${block}\n\n${code}`
+  // In PHP the block goes after the opening <?php tag.
+  const lines = code.split('\n')
+  const at = codeStart(lines, language)
+  return [...lines.slice(0, at), block, '', ...lines.slice(at)].join('\n')
 }

@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { runTraced } from '../js/runtime'
 import { CARDS, groupCards, LEVELS, PYTHON_CARDS, QUESTIONS, searchCards, TOPICS } from './cards'
 import { JS_CARDS } from './jsCards'
+import { nodeEngine } from '../php/nodeEngine'
+import { runTraced as runPhp } from '../php/runtime'
+import { PHP_CARDS } from './phpCards'
 
 describe.each(Object.entries(CARDS))('%s glossary', (_, cards) => {
   it('gives every entry a unique id and at least one question', () => {
@@ -48,4 +51,17 @@ describe('glossary', () => {
       expect(run.ok && run.truncated, card.id).toBe(false)
     }
   })
+
+  it('has PHP examples that run without an error or a warning', async () => {
+    const out: string[] = []
+    for (const card of PHP_CARDS) {
+      // Cards leave out <?php, since Insert pastes them into code that already has it.
+      const run = await runPhp(nodeEngine, '<?php\n' + card.code)
+      if (!run.ok) out.push(`${card.id}: ${run.error.message}`)
+      else if (run.error) out.push(`${card.id}: ${run.error.message}`)
+      else if (run.truncated) out.push(`${card.id}: ran out of steps`)
+      else if (run.console.some((l) => l.stream === 'stderr')) out.push(`${card.id}: ${run.console.filter((l) => l.stream === 'stderr').map((l) => l.text).join(' ')}`)
+    }
+    expect(out).toEqual([])
+  }, 120_000)
 })

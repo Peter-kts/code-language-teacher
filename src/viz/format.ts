@@ -3,7 +3,8 @@ import type { NodeData, Value } from '../types'
 /**
  * Text for a traced value as its language writes it: Python style (`[1, 2]`,
  * `{'a': 1}`), or JavaScript style for values from the JavaScript tracer, which
- * carry `t` (`[1, 2]`, `{ a: 1 }`, `Map { "a" => 1 }`).
+ * carry `t` (`[1, 2]`, `{ a: 1 }`, `Map { "a" => 1 }`). PHP values carry `t` too, and
+ * PHP's arrays (`t` is `array`) read as PHP writes them: `[1, 2]`, `['a' => 1]`.
  */
 export function formatValue(v: Value): string {
   if (v.type === 'ref') return nodeText(v)
@@ -40,9 +41,16 @@ function formatJs(v: Value): string {
     case 'list':
     case 'tuple': {
       const inner = `${v.items.map(formatValue).join(', ')}${v.truncated ? ', …' : ''}`
-      return v.t === 'Set' ? `Set {${inner}}` : `[${inner}]`
+      if (v.t === 'Set') return `Set {${inner}}`
+      // PHP's list-like classes (SplStack, SplQueue, ...) say what they are.
+      return v.t && v.t !== 'Array' && v.t !== 'array' ? `${v.t} [${inner}]` : `[${inner}]`
     }
     case 'dict': {
+      if (v.t === 'array') {
+        // A PHP array with keys.
+        const pairs = v.entries.map(([k, val]) => `${formatValue(k)} => ${formatValue(val)}`).join(', ')
+        return `[${pairs}${v.truncated ? ', …' : ''}]`
+      }
       const map = v.t === 'Map'
       const inner = v.entries.map(([k, val]) => (map ? `${formatValue(k)} => ` : `${keyText(k)}: `) + formatValue(val)).join(', ')
       const more = v.truncated ? ', …' : ''

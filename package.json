@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "postinstall": "node scripts/copy-pyodide.mjs",
+    "postinstall": "node scripts/copy-pyodide.mjs && node scripts/copy-php.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
@@ -20,6 +20,8 @@
     "acorn": "^8.19.0",
     "astring": "^1.9.0",
     "monaco-editor": "^0.57.0",
+    "php-parser": "^3.7.0",
+    "php-wasm": "^0.2.0",
     "pyodide": "^0.29.5",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",

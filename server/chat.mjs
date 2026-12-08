@@ -24,6 +24,8 @@ const editing = (sql) => `You can also change what is on their screen with tools
 const LANGUAGES = {
   python: { name: 'Python', fence: 'python', simple: 'plain lists, dicts and loops' },
   javascript: { name: 'modern JavaScript', fence: 'javascript', simple: 'plain arrays, objects, Maps and loops (no frameworks or libraries)' },
+  // PHP code runs from its opening <?php tag, so examples start with it (the editor highlights PHP only after it).
+  php: { name: 'modern PHP (PHP 8)', fence: 'php', simple: 'plain arrays, loops and functions, starting with <?php (no frameworks like Laravel, no Composer packages)' },
   sql: { name: 'SQL', fence: 'sql', simple: '' },
 }
 

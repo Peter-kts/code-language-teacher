@@ -30,6 +30,7 @@ const SUGGESTIONS: Record<Subject, string[]> = {
   sql: ['What is the difference between WHERE and HAVING?', 'When do I use LEFT JOIN instead of JOIN?', 'Give me a hint for this problem'],
   python: ['How do I write a for loop in Python?', 'How do dicts work?', 'Give me a hint for this problem'],
   javascript: ['How do I write a for loop in JavaScript?', 'When should I use a Map instead of an object?', 'Give me a hint for this problem'],
+  php: ['How do I write a foreach loop in PHP?', 'How do PHP arrays work as lists and maps?', 'Give me a hint for this problem'],
 }
 
 export function Chat({
@@ -168,7 +169,7 @@ export function Chat({
         {messages.length === 0 && (
           <div className="chat-empty">
             <p className="muted">
-              Ask how to write something in {language === 'python' ? 'Python' : language === 'sql' ? 'SQL' : 'JavaScript'}, or for a hint on the problem.
+              Ask how to write something in {{ python: 'Python', javascript: 'JavaScript', php: 'PHP', sql: 'SQL' }[language]}, or for a hint on the problem.
             </p>
             {SUGGESTIONS[language].map((s) => (
               <button key={s} className="suggestion" onClick={() => send(s)}>
@@ -251,7 +252,14 @@ export function Chat({
         <input
           ref={inputRef}
           className="syntax-input"
-          placeholder={language === 'python' ? 'e.g. how do I loop over a dict?' : language === 'sql' ? 'e.g. how do I find duplicates?' : 'e.g. how do I loop over a Map?'}
+          placeholder={
+            {
+              python: 'e.g. how do I loop over a dict?',
+              javascript: 'e.g. how do I loop over a Map?',
+              php: 'e.g. how do I loop over keys and values?',
+              sql: 'e.g. how do I find duplicates?',
+            }[language]
+          }
           value={input}
           onChange={(e) => setInput(e.target.value)}
         />

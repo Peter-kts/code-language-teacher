@@ -58,7 +58,7 @@ function groups(ws: string[]) {
   return [...out.values()]
 }
 
-const numbers = (n: number) => ({ python: `nums has ${n.toLocaleString('en-US')} numbers`, javascript: `nums has ${n.toLocaleString('en-US')} numbers` })
+const numbers = (n: number) => ({ python: `nums has ${n.toLocaleString('en-US')} numbers`, javascript: `nums has ${n.toLocaleString('en-US')} numbers`, php: `nums has ${n.toLocaleString('en-US')} numbers` })
 
 export const SPEED: Record<string, SpeedTest> = {
   twoSum: { args: [twoSumNums, 3], expected: [N - 2, N - 1], unordered: true, maxSteps: 12 * N, size: numbers(N) },

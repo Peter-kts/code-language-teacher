@@ -133,7 +133,7 @@ function LoopChip({ pass }: { pass: LoopPass }) {
 
 /** `if nums[mid] < target` → `7 < 9` → True, so it runs the if block. */
 function DecisionBanner({ decision, language }: { decision: Decision; language: Language }) {
-  const word = decision.kind === 'elif' ? (language === 'python' ? 'elif' : 'else if') : decision.kind
+  const word = decision.kind === 'elif' ? { python: 'elif', javascript: 'else if', php: 'elseif' }[language] : decision.kind
   const yes = language === 'python' ? 'True' : 'true'
   const no = language === 'python' ? 'False' : 'false'
   return (
