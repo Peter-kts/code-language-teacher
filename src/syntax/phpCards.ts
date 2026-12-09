@@ -2066,4 +2066,59 @@ $b = $rex instanceof Animal;   // true: a Dog is an Animal
 $name = get_class($rex);       // "Dog"
 `,
   },
+  {
+    id: 'clone',
+    title: 'Copying an object (clone)',
+    topic: 'objects',
+    level: 4,
+    questions: ['broke', 'organize'],
+    keywords: ['clone', 'copy', 'shallow', 'deep', '__clone', 'duplicate', 'object', 'same'],
+    explanation:
+      '$b = $a gives a second name for the same object. clone $a makes a new object, but only one level deep: objects it holds are still shared. A __clone() method runs on the copy, so it can clone those too.',
+    code: `class Engine {
+    public int $hp = 100;
+}
+
+class Car {
+    public Engine $engine;
+
+    public function __construct() {
+        $this->engine = new Engine();
+    }
+
+    public function __clone() {
+        $this->engine = clone $this->engine;   // give the copy its own engine
+    }
+}
+
+$a = new Car();
+$b = clone $a;   // $b->engine is now a different Engine
+`,
+  },
+  {
+    id: 'magic-methods',
+    title: 'Magic methods (__get, __set, __invoke)',
+    topic: 'objects',
+    level: 4,
+    questions: ['organize'],
+    keywords: ['magic', '__get', '__set', '__isset', '__invoke', '__call', 'dynamic', 'property', 'callable'],
+    explanation:
+      'Methods named with two underscores run when PHP needs them: __get when you read a property that isn\'t there, __set when you write one, __isset for isset(), __invoke when the object is called like a function.',
+    code: `class Settings {
+    private array $data = [];
+
+    public function __get(string $name) {
+        return $this->data[$name] ?? null;
+    }
+
+    public function __set(string $name, $value): void {
+        $this->data[$name] = $value;
+    }
+}
+
+$s = new Settings();
+$s->theme = "dark";   // runs __set("theme", "dark")
+$t = $s->theme;       // runs __get("theme"): "dark"
+`,
+  },
 ]

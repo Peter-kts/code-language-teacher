@@ -33,9 +33,9 @@ export const runCases = (tests: TestCase[], language: Language): RunCase[] =>
   tests.map(({ run, ...t }) => (run === undefined ? t : { ...t, run: say(run, language) }))
 
 /** The concept tracks, each in its own language, and the object-oriented track, in both. */
-export type ConceptTrack = 'js-concepts' | 'py-concepts' | 'oop'
+export type ConceptTrack = 'js-concepts' | 'py-concepts' | 'php-concepts' | 'oop'
 
-/** The sections of the Python concept list, in the order they're meant to be learned. */
+/** The sections of the Python and PHP concept lists, in the order they're meant to be learned. */
 export type ConceptGroup =
   | 'predict'
   | 'functions'
@@ -43,6 +43,9 @@ export type ConceptGroup =
   | 'iteration'
   | 'collections'
   | 'classes'
+  | 'php-functions'
+  | 'php-arrays'
+  | 'php-classes'
   | 'oop-warmup'
   | 'oop-easy'
   | 'oop-medium'
@@ -55,6 +58,10 @@ export const CONCEPT_GROUPS: { id: ConceptGroup; label: string }[] = [
   { id: 'iteration', label: 'Generators and iterators' },
   { id: 'collections', label: 'Collections and sorting' },
   { id: 'classes', label: 'Classes and dunder methods' },
+  // The PHP track's own sections (it shares predict and builtins with Python).
+  { id: 'php-functions', label: 'Closures, references and callables' },
+  { id: 'php-arrays', label: 'Arrays as maps: grouping and counting' },
+  { id: 'php-classes', label: 'Magic methods and clone' },
   // The object-oriented track (src/problems/oop.ts), building up to a design interview question.
   { id: 'oop-warmup', label: 'Warm-ups: the parts of a class' },
   { id: 'oop-easy', label: 'Easies: one small model each' },
@@ -159,8 +166,8 @@ export interface Problem {
   starters: Record<Language, string>
   tests: TestCase[]
   /**
-   * Set on the concept problems: JavaScript's (src/problems/concepts.ts) and Python's
-   * (src/problems/pyConcepts.ts). Each track only exists in its own language, and its code
+   * Set on the concept problems: JavaScript's (src/problems/concepts.ts), Python's
+   * (src/problems/pyConcepts.ts) and PHP's (src/problems/phpConcepts.ts). Each track only exists in its own language, and its code
    * runs as a whole (with its example lines) instead of calling the function once per test case.
    */
   track?: ConceptTrack
