@@ -167,6 +167,19 @@ var_dump($ok);
     expect(t.error).toBe(null)
     expect(t.stdout).toBe('bool(true)\n')
   })
+
+  it('traces instanceof as the test of a ternary', async () => {
+    // php-parser starts `a instanceof B ? x : y` at the ?, the same way.
+    const t = await trace(`<?php
+class Box {}
+function size($b) {
+    return $b instanceof Box ? 2 : 1;
+}
+echo size(new Box()), size(3), "\\n";
+`)
+    expect(t.error).toBe(null)
+    expect(t.stdout).toBe('21\n')
+  })
 })
 
 describe('PHP runTests', () => {

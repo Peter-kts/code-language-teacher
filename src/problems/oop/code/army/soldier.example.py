@@ -1,0 +1,6 @@
+ada = Soldier("Ada", 30, 6)
+bo = Soldier("Bo", 20, 4)
+ada.strike(bo)
+bo.strike(ada)
+ada.heal(10)
+print(ada.hp, bo.hp, bo.is_alive())

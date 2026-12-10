@@ -1,0 +1,6 @@
+const ada = new Soldier("Ada", 30, 6)
+const bo = new Soldier("Bo", 20, 4)
+ada.strike(bo)
+bo.strike(ada)
+ada.heal(10)
+console.log(ada.hp, bo.hp, bo.isAlive())

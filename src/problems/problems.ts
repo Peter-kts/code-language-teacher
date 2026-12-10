@@ -49,6 +49,7 @@ export type ConceptGroup =
   | 'oop-warmup'
   | 'oop-easy'
   | 'oop-medium'
+  | 'oop-army'
   | 'oop-port'
 
 export const CONCEPT_GROUPS: { id: ConceptGroup; label: string }[] = [
@@ -66,6 +67,7 @@ export const CONCEPT_GROUPS: { id: ConceptGroup; label: string }[] = [
   { id: 'oop-warmup', label: 'Warm-ups: the parts of a class' },
   { id: 'oop-easy', label: 'Easies: one small model each' },
   { id: 'oop-medium', label: 'Mediums: a manager class' },
+  { id: 'oop-army', label: 'Army: from one soldier to a battle' },
   { id: 'oop-port', label: 'Capstone: the container port' },
 ]
 
