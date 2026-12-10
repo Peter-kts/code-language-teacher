@@ -1,7 +1,6 @@
-import type { Language } from '../../types'
-import type { ConceptGroup, Difficulty, Problem, TestCase, Text } from '../problems'
-import { phpRun } from './phpRun'
-import { OOP_SYNTAX } from './syntax'
+import type { Problem, TestCase } from '../problems'
+import { ARMY_PROBLEMS } from './army'
+import { both, check, easy, make, medium, port, refused, stepAnswer, stepStarter, t, warmup } from './build'
 
 // The object-oriented track: from a first class up to a design interview question (a port
 // that loads and unloads container ships). Unlike the concept tracks, every problem exists in
@@ -13,94 +12,9 @@ import { OOP_SYNTAX } from './syntax'
 // The tests' code is written in Python and JavaScript; PHP's is made from the JavaScript by
 // phpRun (see there), except for the few checks that pass their own.
 
-const files = import.meta.glob<string>('./code/**/*', { query: '?raw', import: 'default', eager: true })
-
-/** The text of ./code/<name>; a missing file is a mistake in this module, so it throws. */
-const file = (name: string): string => {
-  const text = files[`./code/${name}`]
-  if (text === undefined) throw new Error(`oop: no file code/${name}`)
-  return text
-}
-const both = (name: string): Record<Language, string> => ({ python: file(`${name}.py`), javascript: file(`${name}.js`), php: file(`${name}.php`) })
-
-/** A check written for each language: a function body that returns what to compare. */
-const check = (name: string, python: string, javascript: string, expected: unknown, php = phpRun(javascript)): TestCase => ({
-  name,
-  args: [],
-  run: { python, javascript, php },
-  expected,
-})
-
-/**
- * A check that something is refused: runs `setup`, tries `act`, and gives back "error" or
- * "no error" as `err`. `then` (default `return err`) can also look at what changed.
- */
-const refused = (
-  name: string,
-  python: { setup: string; act: string; then?: string },
-  javascript: { setup: string; act: string; then?: string },
-  expected: unknown = 'error',
-): TestCase =>
-  check(
-    name,
-    `${python.setup}\ntry:\n    ${python.act}\n    err = "no error"\nexcept Exception:\n    err = "error"\n${python.then ?? 'return err'}`,
-    `${javascript.setup}\nlet err = "no error"\ntry {\n  ${javascript.act}\n} catch (e) {\n  err = "error"\n}\n${javascript.then ?? 'return err'}`,
-    expected,
-    `${phpRun(javascript.setup)}\n$err = "no error";\ntry {\n    ${phpRun(javascript.act)}\n} catch (Throwable $e) {\n    $err = "error";\n}\n${phpRun(javascript.then ?? 'return err')}`.trimStart(),
-  )
-
-type OopInput = Omit<Problem, 'track' | 'starters' | 'answer' | 'concepts' | 'functionName' | 'group' | 'difficulty'> & {
-  /** The classes the tests use, comma-separated (the same names in every language). */
-  classes: string
-  starters: Record<Language, string>
-  answer?: Record<Language, string>
-  concepts: Record<Language, string[]>
-}
-
-const make = (group: ConceptGroup, difficulty: Difficulty) => (p: OopInput): Problem => {
-  const { classes, ...rest } = p
-  return { ...rest, group, difficulty, track: 'oop', functionName: classes, kind: p.kind ?? 'build', syntax: OOP_SYNTAX[p.id] }
-}
-const warmup = make('oop-warmup', 'Warm-up')
-const easy = make('oop-easy', 'Easy')
-const medium = make('oop-medium', 'Medium')
-const port = make('oop-port', 'Medium')
-
-/** A Python, a JavaScript and a PHP version of a sentence (camelCase names, $this->, true and null...). */
-const t = (python: string, javascript: string, php: string): Text => ({ python, javascript, php })
-
-// ---------- The port capstone's pieces, built up one step at a time ----------
-
 type Piece = 'container' | 'yard' | 'ship' | 'crane' | 'port'
-const ext = { python: 'py', javascript: 'js', php: 'php' } as const
-/** Blank lines between classes: two in Python (its style guide), one in JavaScript and PHP. */
-const gap = { python: '\n\n\n', javascript: '\n\n', php: '\n\n' } as const
-const mark = { python: '#', javascript: '//', php: '//' } as const
-/** Lines switched off as comments, for the learner to switch back on (Ctrl+/) once their class exists. */
-const commentOut = (code: string, language: Language) =>
-  code
-    .trim()
-    .split('\n')
-    .map((line) => (line.trim() ? `${mark[language]} ${line}` : mark[language]))
-    .join('\n')
-/**
- * The worked pieces (given), then the step's example lines. A starter also has `stub`: comments
- * saying what to write from scratch, with the example lines switched off until it's written.
- */
-const portCode = (language: Language, given: Piece[], stub: string | null, example: string) => {
-  const pieces = given.map((p) => file(`port/${p}.${ext[language]}`).trimEnd())
-  const lines = file(`port/${example}.example.${ext[language]}`)
-  // The pieces are kept without PHP's opening tag, so they can be put together in any order.
-  const open = language === 'php' ? '<?php\n' : ''
-  if (!stub) return open + pieces.join(gap[language]) + '\n' + lines
-  const tryIt = `${mark[language]} Try it: once your class is written, select these lines and press Ctrl+/ to switch them on.`
-  return open + [...pieces, file(`port/${stub}.stub.${ext[language]}`).trimEnd()].join(gap[language]) + gap[language] + '\n' + tryIt + '\n' + commentOut(lines, language) + '\n'
-}
-const LANGUAGES: Language[] = ['python', 'javascript', 'php']
-const perLanguage = (make: (language: Language) => string) => Object.fromEntries(LANGUAGES.map((l) => [l, make(l)])) as Record<Language, string>
-const portStep = (given: Piece[], stub: string, example: string) => perLanguage((l) => portCode(l, given, stub, example))
-const portAnswer = (upTo: Piece[], example: string) => perLanguage((l) => portCode(l, upTo, null, example))
-
+const portStep = (given: Piece[], stub: string, example: string) => stepStarter('port', given, stub, example)
+const portAnswer = (upTo: Piece[], example: string) => stepAnswer('port', upTo, example)
 /** Run code that sets up a port with an unloading ship Atlas (C1, C2) and a loading ship Borealis (C2). */
 const PY_TWO_SHIPS =
   'port = Port(); a = Ship("Atlas", "unload", ["C1", "C2"], [Container("C1", 10), Container("C2", 12)]); b = Ship("Borealis", "load", ["C2"])'
@@ -188,7 +102,7 @@ const PORT_CHECKS: TestCase[] = [
   ),
 ]
 
-export const OOP_PROBLEMS: Problem[] = [
+const BASE_PROBLEMS: Problem[] = [
   // ---------- Warm-ups: the parts of a class ----------
   warmup({
     id: 'oop-first-class',
@@ -1204,3 +1118,8 @@ export const OOP_PROBLEMS: Problem[] = [
     ],
   }),
 ]
+
+// The army steps (./army.ts) go after the mediums and before the port capstone, the order the
+// picker shows them in (CONCEPT_GROUPS).
+const firstPort = BASE_PROBLEMS.findIndex((p) => p.group === 'oop-port')
+export const OOP_PROBLEMS: Problem[] = [...BASE_PROBLEMS.slice(0, firstPort), ...ARMY_PROBLEMS, ...BASE_PROBLEMS.slice(firstPort)]

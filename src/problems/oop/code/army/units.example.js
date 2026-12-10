@@ -1,0 +1,7 @@
+const ada = new Archer("Ada")
+const bo = new Footman("Bo")
+const cy = new Cavalry("Cy")
+ada.strike(bo)
+cy.strike(ada)
+cy.strike(ada)
+for (const unit of [ada, bo, cy]) console.log(unit.describe())

@@ -881,6 +881,324 @@ const obj = new Name(1)
 obj.method("x")
 `,
   ),
+  'oop-army-1-soldier': snip(
+    'Syntax for keeping a value between limits',
+    'Syntax for keeping a value between limits',
+    `
+class Battery:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.charge = capacity              # starts full
+
+    def use(self, amount):
+        if amount < 0:
+            raise ValueError("can't use a negative amount")
+        self.charge = max(0, self.charge - amount)          # never below 0
+        return self.charge
+
+    def recharge(self, amount):
+        self.charge = min(self.capacity, self.charge + amount)  # never above capacity
+        return self.charge
+
+    def power(self, lamp):
+        return lamp.switch_on(self)         # ask the other object to do its part
+`,
+    `
+class Battery {
+  constructor(capacity) {
+    this.capacity = capacity
+    this.charge = capacity                // starts full
+  }
+
+  use(amount) {
+    if (amount < 0) throw new Error("can't use a negative amount")
+    this.charge = Math.max(0, this.charge - amount)              // never below 0
+    return this.charge
+  }
+
+  recharge(amount) {
+    this.charge = Math.min(this.capacity, this.charge + amount)  // never above capacity
+    return this.charge
+  }
+
+  power(lamp) {
+    return lamp.switchOn(this)            // ask the other object to do its part
+  }
+}
+`,
+  ),
+  'oop-army-2-units': snip(
+    "Syntax for overriding a method and calling the parent's version",
+    "Syntax for overriding a method and calling the parent's version",
+    `
+class Employee:
+    def __init__(self, name, salary):
+        self.name = name
+        self.salary = salary
+
+    def pay(self):
+        return self.salary
+
+
+class Manager(Employee):                    # a Manager is an Employee
+    def __init__(self, name):
+        super().__init__(name, 5000)        # fixed numbers for every manager
+        self.reports = []                   # something only managers have
+
+    def pay(self):                          # override...
+        return super().pay() + 500          # ...but reuse the parent's answer
+
+
+print(Manager("Ida").pay())                 # 5500
+`,
+    `
+class Employee {
+  constructor(name, salary) {
+    this.name = name
+    this.salary = salary
+  }
+
+  pay() {
+    return this.salary
+  }
+}
+
+class Manager extends Employee {            // a Manager is an Employee
+  constructor(name) {
+    super(name, 5000)                       // fixed numbers for every manager
+    this.reports = []                       // something only managers have
+  }
+
+  pay() {                                   // override...
+    return super.pay() + 500                // ...but reuse the parent's answer
+  }
+}
+
+console.log(new Manager("Ida").pay())       // 5500
+`,
+  ),
+  'oop-army-3-barracks': snip(
+    'Syntax for class data and choosing a class from a table',
+    'Syntax for static data and choosing a class from a table',
+    `
+class Bread:
+    def __init__(self, label):
+        self.label = label
+
+
+class Cake:
+    def __init__(self, label):
+        self.label = label
+
+
+class Bakery:
+    PRICES = {"bread": 3, "cake": 12}       # on the class: shared by every bakery
+    RECIPES = {"bread": Bread, "cake": Cake}  # classes are values: store them
+
+    def __init__(self, cash):
+        self.cash = cash                    # on the object: each bakery's own
+
+    def bake(self, kind, label):
+        if kind not in Bakery.RECIPES:
+            raise ValueError(f"no recipe for {kind}")
+        made = Bakery.RECIPES[kind](label)  # look up the class, then call it
+        self.cash -= Bakery.PRICES[kind]
+        return made
+`,
+    `
+class Bread {
+  constructor(label) {
+    this.label = label
+  }
+}
+
+class Cake {
+  constructor(label) {
+    this.label = label
+  }
+}
+
+class Bakery {
+  static PRICES = { bread: 3, cake: 12 }       // on the class: shared by every bakery
+  static RECIPES = { bread: Bread, cake: Cake } // classes are values: store them
+
+  constructor(cash) {
+    this.cash = cash                           // on the object: each bakery's own
+  }
+
+  bake(kind, label) {
+    if (!Object.hasOwn(Bakery.RECIPES, kind)) throw new Error(\`no recipe for \${kind}\`)
+    const made = new Bakery.RECIPES[kind](label)   // look up the class, then new it
+    this.cash -= Bakery.PRICES[kind]
+    return made
+  }
+}
+`,
+  ),
+  'oop-army-4-counters': snip(
+    'Syntax for a method each class answers in its own way',
+    'Syntax for a method each class answers in its own way',
+    `
+class Hand:
+    def beats(self, other):                 # the default answer
+        return False
+
+
+class Rock(Hand):
+    def beats(self, other):
+        return isinstance(other, Scissors)  # written below: looked up only when this runs
+
+
+class Paper(Hand):
+    def beats(self, other):
+        return isinstance(other, Rock)
+
+
+class Scissors(Hand):
+    def beats(self, other):
+        return isinstance(other, Paper)
+
+
+print(Rock().beats(Scissors()), Rock().beats(Paper()))   # True False
+`,
+    `
+class Hand {
+  beats(other) {                            // the default answer
+    return false
+  }
+}
+
+class Rock extends Hand {
+  beats(other) {
+    return other instanceof Scissors        // written below: looked up only when this runs
+  }
+}
+
+class Paper extends Hand {
+  beats(other) {
+    return other instanceof Rock
+  }
+}
+
+class Scissors extends Hand {
+  beats(other) {
+    return other instanceof Paper
+  }
+}
+
+console.log(new Rock().beats(new Scissors()), new Rock().beats(new Paper()))   // true false
+`,
+  ),
+  'oop-army-5-squad': snip(
+    'Syntax for an object that holds a line of other objects',
+    'Syntax for an object that holds a line of other objects',
+    `
+class Ticket:
+    def __init__(self, number):
+        self.number = number
+        self.served = False
+
+
+class Queue:
+    def __init__(self):
+        self.tickets = []                   # holds Ticket objects, in order
+
+    def join(self, ticket):
+        if ticket in self.tickets:          # in: is this very object already here?
+            raise ValueError("already waiting")
+        self.tickets.append(ticket)
+
+    def next_up(self):
+        for ticket in self.tickets:         # the first one that matches
+            if not ticket.served:
+                return ticket
+        return None                         # nobody left
+
+    def serve_all(self):
+        while self.next_up() is not None:   # ask again after every change
+            self.next_up().served = True
+`,
+    `
+class Ticket {
+  constructor(number) {
+    this.number = number
+    this.served = false
+  }
+}
+
+class Queue {
+  constructor() {
+    this.tickets = []                       // holds Ticket objects, in order
+  }
+
+  join(ticket) {
+    if (this.tickets.includes(ticket)) throw new Error("already waiting")   // this very object?
+    this.tickets.push(ticket)
+  }
+
+  nextUp() {
+    return this.tickets.find((t) => !t.served) ?? null   // the first one that matches, or null
+  }
+
+  serveAll() {
+    while (this.nextUp() !== null) this.nextUp().served = true   // ask again after every change
+  }
+}
+`,
+  ),
+  'oop-army-6-battle': snip(
+    'Syntax for a class that runs turns until someone wins',
+    'Syntax for a class that runs turns until someone wins',
+    `
+class Race:
+    def __init__(self, a, b, finish):       # a and b are runner objects with .name and .step()
+        self.a = a
+        self.b = b
+        self.finish = finish
+        self.turns = 0
+        self.log = []
+        self.winner = None                  # None until the race is decided
+
+    def run(self, max_turns=10):
+        for _ in range(max_turns):          # at most max_turns more turns
+            self.turns += 1
+            for runner in [self.a, self.b]:
+                if runner.step() >= self.finish:
+                    self.winner = runner.name
+                    break
+            self.log.append(f"turn {self.turns}")
+            if self.winner is not None:
+                return self.winner
+        return "no winner yet"
+`,
+    `
+class Race {
+  constructor(a, b, finish) {               // a and b are runner objects with .name and .step()
+    this.a = a
+    this.b = b
+    this.finish = finish
+    this.turns = 0
+    this.log = []
+    this.winner = null                      // null until the race is decided
+  }
+
+  run(maxTurns = 10) {
+    for (let i = 0; i < maxTurns; i++) {    // at most maxTurns more turns
+      this.turns += 1
+      for (const runner of [this.a, this.b]) {
+        if (runner.step() >= this.finish) {
+          this.winner = runner.name
+          break
+        }
+      }
+      this.log.push(\`turn \${this.turns}\`)
+      if (this.winner !== null) return this.winner
+    }
+    return "no winner yet"
+  }
+}
+`,
+  ),
 }
 
 // PHP's examples, on the same cats, carts and clinics. Like the glossary cards, they leave out
@@ -1337,6 +1655,176 @@ class Name extends ParentClass {          // extends ParentClass only if it inhe
 
 $obj = new Name(1);
 $obj->method("x");
+`,
+  ],
+  'oop-army-1-soldier': [
+    'Syntax for keeping a value between limits',
+    `
+class Battery {
+    public int $charge;
+
+    public function __construct(public int $capacity) {
+        $this->charge = $capacity;                // starts full
+    }
+
+    public function use(int $amount): int {
+        if ($amount < 0) throw new InvalidArgumentException("can't use a negative amount");
+        $this->charge = max(0, $this->charge - $amount);                 // never below 0
+        return $this->charge;
+    }
+
+    public function recharge(int $amount): int {
+        $this->charge = min($this->capacity, $this->charge + $amount);   // never above capacity
+        return $this->charge;
+    }
+
+    public function power(Lamp $lamp): bool {
+        return $lamp->switchOn($this);            // ask the other object to do its part
+    }
+}
+`,
+  ],
+  'oop-army-2-units': [
+    "Syntax for overriding a method and calling the parent's version",
+    `
+class Employee {
+    public function __construct(public string $name, public int $salary) {}
+
+    public function pay(): int {
+        return $this->salary;
+    }
+}
+
+class Manager extends Employee {                // a Manager is an Employee
+    public array $reports = [];                 // something only managers have
+
+    public function __construct(string $name) {
+        parent::__construct($name, 5000);       // fixed numbers for every manager
+    }
+
+    public function pay(): int {                // override...
+        return parent::pay() + 500;             // ...but reuse the parent's answer
+    }
+}
+
+echo (new Manager("Ida"))->pay(), "\\n";         // 5500
+`,
+  ],
+  'oop-army-3-barracks': [
+    'Syntax for class constants and choosing a class from a table',
+    `
+class Bread {
+    public function __construct(public string $label) {}
+}
+
+class Cake {
+    public function __construct(public string $label) {}
+}
+
+class Bakery {
+    public const PRICES = ["bread" => 3, "cake" => 12];                    // on the class: shared
+    public const RECIPES = ["bread" => Bread::class, "cake" => Cake::class]; // class names
+
+    public function __construct(public int $cash) {}    // on the object: each bakery's own
+
+    public function bake(string $kind, string $label): object {
+        if (!isset(self::RECIPES[$kind])) throw new InvalidArgumentException("no recipe for $kind");
+        $class = self::RECIPES[$kind];
+        $made = new $class($label);                     // new with a class name in a variable
+        $this->cash -= self::PRICES[$kind];
+        return $made;
+    }
+}
+`,
+  ],
+  'oop-army-4-counters': [
+    'Syntax for a method each class answers in its own way',
+    `
+class Hand {
+    public function beats(Hand $other): bool {   // the default answer
+        return false;
+    }
+}
+
+class Rock extends Hand {
+    public function beats(Hand $other): bool {
+        return $other instanceof Scissors;       // written below: looked up only when this runs
+    }
+}
+
+class Paper extends Hand {
+    public function beats(Hand $other): bool {
+        return $other instanceof Rock;
+    }
+}
+
+class Scissors extends Hand {
+    public function beats(Hand $other): bool {
+        return $other instanceof Paper;
+    }
+}
+
+var_dump((new Rock())->beats(new Scissors()));   // bool(true)
+`,
+  ],
+  'oop-army-5-squad': [
+    'Syntax for an object that holds a line of other objects',
+    `
+class Ticket {
+    public bool $served = false;
+
+    public function __construct(public int $number) {}
+}
+
+class Queue {
+    public array $tickets = [];                  // holds Ticket objects, in order
+
+    public function join(Ticket $ticket): void {
+        if (in_array($ticket, $this->tickets, true)) {   // true: this very object?
+            throw new RuntimeException("already waiting");
+        }
+        $this->tickets[] = $ticket;
+    }
+
+    public function nextUp(): ?Ticket {
+        foreach ($this->tickets as $ticket) {    // the first one that matches
+            if (!$ticket->served) return $ticket;
+        }
+        return null;                             // nobody left
+    }
+
+    public function serveAll(): void {
+        while ($this->nextUp() !== null) $this->nextUp()->served = true;   // ask again after every change
+    }
+}
+`,
+  ],
+  'oop-army-6-battle': [
+    'Syntax for a class that runs turns until someone wins',
+    `
+class Race {
+    public int $turns = 0;
+    public array $log = [];
+    public ?string $winner = null;               // null until the race is decided
+
+    // $a and $b are runner objects with ->name and ->step()
+    public function __construct(public object $a, public object $b, public int $finish) {}
+
+    public function run(int $maxTurns = 10): string {
+        for ($i = 0; $i < $maxTurns; $i++) {     // at most $maxTurns more turns
+            $this->turns += 1;
+            foreach ([$this->a, $this->b] as $runner) {
+                if ($runner->step() >= $this->finish) {
+                    $this->winner = $runner->name;
+                    break;
+                }
+            }
+            $this->log[] = "turn {$this->turns}";
+            if ($this->winner !== null) return $this->winner;
+        }
+        return "no winner yet";
+    }
+}
 `,
   ],
 }

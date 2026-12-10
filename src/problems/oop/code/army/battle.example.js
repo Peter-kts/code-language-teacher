@@ -1,0 +1,7 @@
+const red = new Squad("Red")
+for (const unit of [new Cavalry("Cy"), new Spearman("Sam"), new Archer("Ada")]) red.add(unit)
+const blue = new Squad("Blue")
+for (const unit of [new Footman("Bo"), new Archer("Al")]) blue.add(unit)
+const battle = new Battle(red, blue)
+console.log(battle.fight())
+for (const line of battle.log) console.log(line)

@@ -1,0 +1,7 @@
+const red = new Squad("Red")
+red.add(new Cavalry("Cy"))
+red.add(new Archer("Ada"))
+const blue = new Squad("Blue")
+blue.add(new Archer("Bo"))
+blue.add(new Spearman("Sam"))
+console.log(red.attack(blue), blue.alive(), blue.front().describe())

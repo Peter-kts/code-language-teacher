@@ -1,0 +1,7 @@
+red = Squad("Red")
+red.add(Cavalry("Cy"))
+red.add(Archer("Ada"))
+blue = Squad("Blue")
+blue.add(Archer("Bo"))
+blue.add(Spearman("Sam"))
+print(red.attack(blue), blue.alive(), blue.front().describe())

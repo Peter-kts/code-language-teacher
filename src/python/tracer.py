@@ -961,7 +961,8 @@ def run_traced(source, max_steps=2000, call=None, node_io=None):
             if frame.f_back is None or frame.f_back.f_code.co_filename != USER_FILENAME:
                 # Final state of the module, or of the problem's function when we call it.
                 snapshot(frame, steps[-1]["line"] if steps else 1)
-            elif frame not in raising and not frame.f_code.co_flags & _RESUMABLE:
+            elif frame not in raising and not frame.f_code.co_flags & _RESUMABLE and not isinstance(arg, types.CellType):
+                # (A class body whose methods use super() hands back its __class__ cell: not a result.)
                 give_back(frame, arg)
             raising.discard(frame)
             pending.pop(frame, None)

@@ -199,8 +199,8 @@ describe('object-oriented problems', () => {
   it('start from an editor with no class to fill in, so the learner writes it from scratch', () => {
     for (const p of builds.filter((q) => !GIVEN_CODE.has(q.id))) {
       const names = p.functionName.split(',')
-      // The port steps keep the classes earlier steps built; the step's new class is the last one named.
-      const fresh = p.group === 'oop-port' ? names.slice(-1) : names
+      // The port and army steps keep the classes earlier steps built; the step's new class is the last one named.
+      const fresh = p.group === 'oop-port' || p.group === 'oop-army' ? names.slice(-1) : names
       for (const language of LANGUAGES) {
         for (const name of fresh) expect(defines(p.starters[language], name), `${p.id} ${language}: ${name}`).toBe(false)
         // ...and the editor's comments name the classes, the same way the tests do.

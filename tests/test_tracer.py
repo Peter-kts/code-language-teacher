@@ -360,6 +360,12 @@ print(a, ys, zs, ok, w, sq, first, rest, t, s, got, nxt, again, big, len(calls))
         returned = [st["returned"] for st in result["steps"] if st.get("returned")]
         self.assertEqual(returned, [{"func": "f", "value": ["7", 7]}, {"func": "f", "value": ["7", 7]}])
 
+    def test_a_class_body_using_super_gives_nothing_back(self):
+        # Its body hands back the __class__ cell that super() needs: not something to show.
+        source = "class A:\n    def f(self):\n        return 1\nclass B(A):\n    def f(self):\n        return super().f()\nx = 1\n"
+        result = run(source)
+        self.assertFalse([st["returned"] for st in result["steps"] if st.get("returned") and "cell" in str(st["returned"])])
+
     def test_a_call_that_raises_gives_nothing_back(self):
         result = run("def f():\n    raise ValueError()\ntry:\n    f()\nexcept ValueError:\n    x = 1\n")
         self.assertFalse([st for st in result["steps"] if st.get("returned")])
