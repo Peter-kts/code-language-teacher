@@ -4,9 +4,8 @@ import type { Subject } from '../types'
 import { refExists, refLabel, splitRefs, takeTour, type Ref as ScreenRef, type RefContext, type TourStop, type ViewSummary } from './refs'
 import { applyTool, MAX_ROWS, PlaygroundEditError, type PlaygroundState } from '../../server/playground.mjs'
 import { chatMarks, type ChatMarks } from './marks'
+import { loadPasscode, passcodeHeader, savePasscode } from './passcode'
 import { takeEdits } from './stream'
-
-const PASSCODE_KEY = 'chat-passcode'
 
 /** Two screens are the same when their code and tables match exactly. */
 const sameScreen = (a: PlaygroundState, b: PlaygroundState) =>
@@ -16,14 +15,6 @@ const sameScreen = (a: PlaygroundState, b: PlaygroundState) =>
 function forServer(m: ChatMessage): { role: ChatMessage['role']; content: string } {
   const note = m.edits?.length ? `[Changed on their screen: ${m.edits.join('; ')}${m.undone ? '. They undid these changes.' : ''}]` : ''
   return { role: m.role, content: [m.content, note].filter(Boolean).join('\n\n') || '(no reply)' }
-}
-
-function loadPasscode() {
-  try {
-    return localStorage.getItem(PASSCODE_KEY) ?? ''
-  } catch {
-    return ''
-  }
 }
 
 const SUGGESTIONS: Record<Subject, string[]> = {
@@ -105,7 +96,7 @@ export function Chat({
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-chat-passcode': encodeURIComponent(passcode) },
+        headers: { 'content-type': 'application/json', ...passcodeHeader(passcode) },
         body: JSON.stringify({
           messages: history.map(forServer),
           code: before.code,
@@ -222,11 +213,7 @@ export function Chat({
             const value = passcodeInput.trim()
             if (!value) return
             setPasscode(value)
-            try {
-              localStorage.setItem(PASSCODE_KEY, value)
-            } catch {
-              // Storage blocked: the passcode still works until the page reloads.
-            }
+            savePasscode(value)
             setPasscodeInput('')
             setNeedsPasscode(false)
           }}

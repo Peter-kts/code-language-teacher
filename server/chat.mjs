@@ -1,16 +1,8 @@
 // POST /api/chat: streams a Claude answer as plain text.
 // Used by the Vite dev server (vite.config.ts) and the production server (server/index.mjs).
-import Anthropic from '@anthropic-ai/sdk'
-import { existsSync } from 'node:fs'
-import { createHash, timingSafeEqual } from 'node:crypto'
-import { join } from 'node:path'
+import { MODEL, apiKey, claude, explainError, jsonBody, passcodeOk } from './common.mjs'
 import { applyTool, describeTables, playgroundTools, PlaygroundEditError, readPlayground } from './playground.mjs'
 
-// Load ANTHROPIC_API_KEY from a .env file in the project root, if there is one.
-const envFile = join(import.meta.dirname, '..', '.env')
-if (existsSync(envFile)) process.loadEnvFile(envFile)
-
-const MODEL = 'claude-opus-5-5'
 // How many times one answer may go back to Claude after changing the screen (each round resends the chat).
 const MAX_TOOL_ROUNDS = 3
 // Separates a screen change from the answer's text in the stream (an ASCII "record separator", which
@@ -65,8 +57,6 @@ They press "Show me" and a pointer moves through the stops in order. Leave the t
 
 ${editing(false)}`
 
-let client
-
 /** @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res */
 export async function handleChat(req, res) {
   if (req.method === 'GET') {
@@ -92,15 +82,13 @@ export async function handleChat(req, res) {
     res.writeHead(405).end()
     return
   }
-  // Optional passcode so strangers who find the site can't spend your API credits.
-  if (process.env.CHAT_PASSWORD && !passcodeMatches(req.headers['x-chat-passcode'], process.env.CHAT_PASSWORD)) {
+  if (!passcodeOk(req)) {
     res.writeHead(401, { 'content-type': 'text/plain' }).end('This chat needs a passcode.')
     return
   }
   let body
   try {
-    // Some hosts (e.g. Vercel) parse JSON bodies before the handler runs.
-    body = req.body && typeof req.body === 'object' ? req.body : JSON.parse(await readBody(req))
+    body = await jsonBody(req)
   } catch {
     res.writeHead(400, { 'content-type': 'text/plain' }).end('Bad request')
     return
@@ -131,8 +119,7 @@ export async function handleChat(req, res) {
   }))
 
   try {
-    if (!apiKey()) throw new Error('missing api key')
-    client ??= new Anthropic({ apiKey: apiKey() })
+    const client = claude()
     const tools = playgroundTools(subject)
     let wroteText = false
     let started = false
@@ -197,19 +184,8 @@ export async function handleChat(req, res) {
     res.end()
   } catch (err) {
     console.error('chat error:', err)
-    const detail = String(err?.error?.error?.message ?? err?.message ?? err)
-    const message =
-      err instanceof Anthropic.AuthenticationError
-        ? 'Anthropic rejected the API key. Check ANTHROPIC_API_KEY (in .env locally, or in Vercel → Settings → Environment Variables).'
-        : /^missing api key|could not resolve authentication/i.test(detail)
-          ? 'The chat can\'t see an Anthropic API key. Locally, set ANTHROPIC_API_KEY in .env and restart. On Vercel, add it under Settings → Environment Variables with Production ticked, then redeploy (new variables only apply to new deploys).'
-          : /credit balance/i.test(detail)
-            ? 'Your Anthropic account is out of credits. Add some under Billing at console.anthropic.com, then try again.'
-            : err instanceof Anthropic.RateLimitError
-              ? 'Claude is rate limited right now. Try again in a moment.'
-              : `Claude API error${err?.status ? ` ${err.status}` : ''}: ${detail}`
     if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain' })
-    res.end(message)
+    res.end(explainError(err))
   }
 }
 
@@ -260,35 +236,4 @@ function valueLines(view) {
     out.push(`Printed so far:\n${text}`)
   }
   return out
-}
-
-// Trim stray spaces or newlines that sneak in when a key is pasted into a settings page.
-function apiKey() {
-  return (process.env.ANTHROPIC_API_KEY ?? '').trim()
-}
-
-function passcodeMatches(given, expected) {
-  if (typeof given !== 'string') return false
-  // The client URI-encodes the passcode, since headers can't carry characters
-  // like the narrow no-break space some keyboards insert.
-  let decoded = given
-  try {
-    decoded = decodeURIComponent(given)
-  } catch {}
-  // NFKC turns look-alike spaces into plain ones, so a copied passcode still matches.
-  const normalize = (v) => v.normalize('NFKC').trim()
-  const digest = (v) => createHash('sha256').update(normalize(v)).digest()
-  return timingSafeEqual(digest(decoded), digest(expected))
-}
-
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    let data = ''
-    req.on('data', (chunk) => {
-      data += chunk
-      if (data.length > 200_000) reject(new Error('too large'))
-    })
-    req.on('end', () => resolve(data))
-    req.on('error', reject)
-  })
 }

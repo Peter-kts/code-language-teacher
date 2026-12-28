@@ -184,12 +184,12 @@
     animation: paper-fill 0.5s steps(8) both;
   }
 
-  /* Just above the stacked header everything on the bar sits a little closer together. */
-  @media (min-width: 901px) and (max-width: 1160px) {
-    .problem-select { max-width: 10rem; }
-    .top .tabs { padding-left: 0.7rem; padding-right: 0.5rem; }
-    .lang-switch, .font-size, .layout-switch, .keys-btn { margin-right: 0.4rem; }
-    .status { padding: 0 0.7rem; }
+  /* Pickers and switches on a row each (see styles.css), with the stacked name beside both. */
+  @media (min-width: 901px) and (max-width: 1750px) {
+    .top { grid-template-columns: auto minmax(0, 1fr); }
+    .wordmark { grid-row: 1 / 3; }
+    .top-right { grid-column: 2; border-top: 0; padding-left: 0.8rem; }
+    .status { border-left: 0; }
   }
 
   /* ---------- Panes: flat paper, ruled off from each other ---------- */
