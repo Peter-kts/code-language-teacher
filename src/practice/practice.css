@@ -1,0 +1,225 @@
+/* Interview practice (src/practice). One readable column that scrolls, instead of the three panes.
+   Colors are the shared tokens from styles.css, so every theme works; the paper design's square
+   corners and ink rules are at the end. */
+.practice { flex: 1; min-height: 0; background: rgb(var(--bg-rgb) / 0.86); font-size: 1rem; line-height: 1.55; font-weight: 400; }
+.practice-page { max-width: 66rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; display: flex; flex-direction: column; gap: 1.25rem; }
+.practice-page > * { margin: 0; }
+.practice h2 { font-size: 1.75rem; font-weight: 500; line-height: 1.2; }
+.practice h3 { margin: 0; font-size: 1.1rem; font-weight: 500; line-height: 1.35; }
+.practice h4 { margin: 0; font-size: 0.95rem; font-weight: 500; }
+.practice p { margin: 0; }
+.practice ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; }
+.practice .practice-lead { max-width: 44rem; margin-top: -0.6rem; color: var(--muted); font-size: 1.05rem; }
+.practice-hint, .practice-field > span, .practice-check span span { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+.practice .practice-back { align-self: flex-start; padding: 0.3rem 0; border: 0; color: var(--muted); }
+.practice .practice-back:hover:not(:disabled) { background: transparent; color: var(--text); text-decoration: underline; }
+.practice-link { display: inline-block; margin-top: 0.5rem; color: var(--accent); font-size: 0.9rem; }
+
+/* Buttons: roomy, with one filled button per box for the next thing to do. */
+.practice button, .practice .button {
+  display: inline-block; padding: 0.55rem 1.1rem; font-size: 0.95rem; line-height: 1.3; text-decoration: none; cursor: pointer;
+}
+.practice .button { border: 1px solid var(--accent); border-radius: 999px; align-self: flex-start; }
+.practice .primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 500; }
+.practice .primary:hover:not(:disabled) { background: var(--text); border-color: var(--text); color: var(--bg); }
+.practice .button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.practice .button:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.practice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; }
+
+.practice-box {
+  display: flex; flex-direction: column; gap: 0.9rem; padding: 1.25rem 1.4rem;
+  border: 1px solid var(--line-strong); border-radius: 14px; background: var(--panel-solid);
+}
+.practice .error { margin: 0; font-family: inherit; font-size: 0.95rem; }
+details.practice-box { display: block; }
+details.practice-box > summary { cursor: pointer; font-size: 1.05rem; font-weight: 500; }
+details.practice-box > :not(summary) { margin-top: 0.9rem; }
+
+.practice-field { display: flex; flex-direction: column; gap: 0.4rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.practice-input {
+  width: 100%; padding: 0.6rem 0.75rem; font: inherit; font-size: 0.95rem; line-height: 1.5; color: var(--text);
+  background: rgb(var(--bg-rgb) / 0.6); border: 1px solid var(--line-strong); border-radius: 9px; resize: vertical;
+}
+.practice-actions .practice-input { width: 16rem; max-width: 100%; }
+.practice-input::placeholder { color: var(--muted); opacity: 0.75; }
+.practice-check { display: flex; gap: 0.6rem; align-items: flex-start; cursor: pointer; }
+.practice-check input { margin-top: 0.35rem; accent-color: var(--accent); }
+.practice-check > span { display: flex; flex-direction: column; }
+.choice-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.practice .choice { min-width: 3.2rem; border-color: var(--line-strong); }
+.practice .picked, .practice .picked:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.chip { display: inline-block; padding: 0.1rem 0.6rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.82rem; white-space: nowrap; }
+.chip-yes { border-color: var(--pass); color: var(--pass); }
+.chip-no { border-color: var(--source); color: var(--source); }
+
+/* ---------- Overview ---------- */
+.practice-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.practice-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.7rem; padding: 1.3rem;
+  border: 1px solid var(--line-strong); border-radius: 14px; background: var(--panel-solid);
+}
+.card-number {
+  display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--accent); border-radius: 50%;
+  color: var(--accent); font-family: var(--font-mono);
+}
+.card-facts { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.practice .card-state { margin-top: auto; padding-top: 0.3rem; color: var(--muted); font-size: 0.9rem; }
+.practice .attempts { list-style: none; padding: 0; gap: 0; }
+.practice .attempt {
+  width: 100%; display: grid; grid-template-columns: 8rem minmax(0, 1fr) 9.5rem 4rem; gap: 1rem; align-items: baseline; text-align: left;
+  padding: 0.6rem 0.5rem; border: 0; border-top: 1px solid var(--line); border-radius: 0;
+}
+.attempts li:first-child .attempt { border-top: 0; }
+.practice .attempt:hover:not(:disabled) { background: var(--accent-soft); color: var(--text); }
+.attempt-kind, .attempt time { color: var(--muted); font-size: 0.88rem; }
+.attempt-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attempt-score { font-size: 0.9rem; }
+
+/* ---------- Recording ---------- */
+.stage { min-height: 100%; }
+.stage-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; color: var(--muted); }
+.practice .stage-question { max-width: 48rem; font-size: 1.6rem; line-height: 1.35; }
+.stage-body { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.75rem; align-items: center; }
+.stage-side { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+.practice-video { display: block; width: 100%; max-height: 26rem; border-radius: 12px; background: #000; border: 1px solid var(--line-strong); }
+.mirrored { transform: scaleX(-1); }
+.recording .practice-video { border-color: var(--error); box-shadow: 0 0 0 2px rgb(var(--error-rgb) / 0.35); }
+.practice .stage-phase { font-size: 1.1rem; font-weight: 500; }
+.recording .stage-phase::before, .recording .stage-top [role="status"]::before {
+  content: ''; display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.5rem; border-radius: 50%; background: var(--error);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.stage-clock { font-family: var(--font-mono); font-size: 4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.stage-clock.small { font-size: 2rem; color: var(--text); }
+.recording .stage-clock { color: var(--error); }
+.practice .stage-say { font-size: 1.25rem; }
+.practice-gone { padding: 1.5rem; border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--muted); }
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.4rem; }
+.timeline li {
+  flex: 1 1 8.5rem; display: flex; flex-direction: column; padding: 0.55rem 0.75rem; border-radius: 9px;
+  border: 1px solid var(--line-strong); font-size: 0.92rem;
+}
+.timeline span { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.timeline .now { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.timeline .done { opacity: 0.55; }
+.practice .part-list, .practice .shape { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.practice .shape { padding-left: 1.4rem; list-style: decimal; }
+.part-list span, .shape span { color: var(--muted); }
+
+/* ---------- Review ---------- */
+.practice .review-question { font-size: 1.25rem; max-width: 48rem; }
+.review-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 1rem; align-items: start; }
+/* The recording stays in sight while you score it and write down what you said. */
+.review-video { position: sticky; top: 1rem; }
+.review-steps { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.practice .score-list { list-style: none; padding: 0; gap: 0; }
+.score-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.9rem; align-items: start; padding: 0.8rem 0; border-top: 1px solid var(--line); }
+.score-row:first-child { border-top: 0; padding-top: 0; }
+.score-row.self { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.score-name { display: flex; flex-direction: column; }
+.score-name span { color: var(--muted); font-size: 0.9rem; }
+.score-picks { display: flex; gap: 0.35rem; }
+.practice .score-pick { width: 2.4rem; padding: 0.35rem 0; text-align: center; border-radius: 8px; }
+.score-why { display: grid; gap: 0.35rem; }
+.score-why > p:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.7rem; }
+.score-mark { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 8px; border: 1px solid currentColor; font-family: var(--font-mono); font-size: 1.1rem; }
+.mark-4, .mark-3 { color: var(--pass); }
+.mark-2 { color: var(--source); }
+.mark-1 { color: var(--error); }
+.mark-0 { color: var(--muted); }
+.feedback { display: grid; gap: 1.2rem; }
+.practice blockquote { margin: 0; padding-left: 0.8rem; border-left: 3px solid var(--line-strong); color: var(--muted); }
+.ask-claude { display: flex; flex-direction: column; gap: 0.8rem; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.8rem; }
+.note { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.9rem 1rem; border: 1px solid var(--line-strong); border-radius: 10px; }
+.note-good { border-color: rgb(var(--pass-rgb) / 0.55); }
+.note-good h4 { color: var(--pass); }
+.note-fix { border-color: rgb(var(--source-rgb) / 0.55); }
+.note-fix h4 { color: var(--source); }
+.note-warn { border-color: rgb(var(--error-rgb) / 0.55); }
+.note-warn h4 { color: var(--error); }
+
+/* ---------- Repo task ---------- */
+.task-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.practice .task-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; padding: 1rem 1.2rem; border-radius: 14px; text-align: left; white-space: normal; }
+.practice .task-card:hover:not(:disabled) { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
+.task-card strong { font-size: 1.08rem; }
+.task-card > span:last-child { color: var(--muted); font-size: 0.9rem; }
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+.step { counter-increment: step; position: relative; display: flex; flex-direction: column; gap: 0.75rem; padding: 0 0 1.9rem 3.4rem; }
+.step > h3 { min-height: 2.1rem; display: flex; align-items: center; }
+.step::before {
+  content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.1rem; height: 2.1rem;
+  border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-family: var(--font-mono);
+}
+.step:not(:last-child)::after { content: ''; position: absolute; left: 1.02rem; top: 2.5rem; bottom: 0.4rem; width: 1px; background: var(--line-strong); }
+.practice .ticket { display: grid; gap: 0.7rem; padding: 1rem 1.2rem; border: 1px solid var(--line-strong); border-left: 4px solid var(--accent); border-radius: 10px; color: var(--text); background: rgb(var(--panel-rgb) / 0.55); }
+.command { display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 26rem; padding: 0.35rem 0.4rem 0.35rem 0.9rem; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--panel-solid); }
+.practice .command button { padding: 0.3rem 0.8rem; font-size: 0.88rem; }
+.drop { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.4rem; border: 2px dashed var(--line-strong); border-radius: 14px; }
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.practice .verdict { font-size: 1.4rem; }
+.verdict.good { color: var(--pass); }
+.verdict.look { color: var(--source); }
+.practice .checks { list-style: none; padding: 0; gap: 0; }
+.check { display: grid; grid-template-columns: 7.2rem minmax(0, 1fr); gap: 1rem; padding: 0.65rem 0; border-top: 1px solid var(--line); }
+.check:first-child { border-top: 0; }
+.check strong { font-weight: 400; }
+.check.look strong { font-weight: 500; }
+.check p { color: var(--muted); }
+.check-mark { font-size: 0.9rem; }
+.check.ok .check-mark { color: var(--pass); }
+.check.look .check-mark { color: var(--source); }
+.check-mark::before { content: '✓ '; }
+.check.look .check-mark::before { content: '→ '; }
+.check pre, .diff { margin: 0.4rem 0 0; padding: 0.6rem 0.8rem; overflow: auto; font-size: 0.82rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-solid); }
+.check pre { max-height: 12rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff { max-height: 32rem; }
+.diff span { display: block; width: max-content; min-width: 100%; }
+.diff-add { background: rgb(var(--pass-rgb) / 0.15); }
+.diff-remove { background: rgb(var(--error-rgb) / 0.15); }
+.diff-hunk { color: var(--accent); }
+.diff-file { color: var(--muted); }
+
+@media (max-width: 900px) {
+  .practice-page { padding: 1.25rem 1rem 3rem; }
+  .practice-cards, .review-grid, .stage-body, .task-picker { grid-template-columns: minmax(0, 1fr); }
+  .practice .stage-question { font-size: 1.3rem; }
+  .review-video { position: static; }
+  .timeline { flex-direction: column; }
+  .timeline li { flex: none; flex-direction: row; justify-content: space-between; align-items: baseline; }
+  .practice .attempt { grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.8rem; }
+  .attempt-title { grid-column: 1 / -1; grid-row: 2; }
+  .attempt time { grid-row: 1; grid-column: 2; }
+  .attempt-score { grid-column: 1 / -1; }
+  .step { padding-left: 2.8rem; }
+  .check { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+}
+/* Phones: the four score buttons go under the words, wide enough for a thumb. */
+@media (max-width: 520px) {
+  .score-row.self { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+  .practice .score-pick { flex: 1; min-height: 2.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recording .stage-phase::before, .recording .stage-top [role="status"]::before { animation: none; }
+}
+
+/* ---------- Paper design ---------- */
+:root[data-design="paper"] .practice {
+  h2 { font-family: var(--font-poster); font-size: 2.6rem; font-weight: 900; line-height: 1; text-transform: uppercase; }
+  h3 { font-weight: 600; }
+  .stage-question { font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; line-height: 1.3; text-transform: none; }
+  button, .button, .practice-box, .practice-card, .practice-input, .note, .drop, .ticket, .command, .check pre, .diff,
+  .practice-video, .practice-gone, .timeline li, .chip, .score-mark, .card-number, .step::before { border-radius: 0; }
+  button:not(.practice-back, .attempt), .button { border: 2px solid var(--ink); }
+  .practice-box, .practice-card, .task-card, .note, .drop, .ticket, .command, .timeline li { border-width: 2px; }
+  .practice-box, .practice-card, .ticket { background: var(--paper-lite); }
+  .practice-card { box-shadow: var(--lift); }
+  .card-number, .step::before { border: 0; background: var(--ink); color: var(--paper-lite); font-weight: 600; }
+  .ticket { border-left-width: 8px; }
+  .primary { border-color: var(--ink); color: var(--paper-lite); }
+  .primary:hover:not(:disabled) { background: var(--ink); color: var(--paper-lite); }
+  .picked, .picked:hover:not(:disabled) { background: var(--ink); color: var(--paper-lite); border-color: var(--ink); box-shadow: none; }
+  .task-card.picked, .task-card.picked:hover:not(:disabled) { background: var(--accent-soft); color: var(--text); box-shadow: var(--lift); }
+}

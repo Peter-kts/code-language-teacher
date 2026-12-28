@@ -1,9 +1,10 @@
-// Production server: serves the built app from dist/ and the chat API.
+// Production server: serves the built app from dist/, the chat API and the practice feedback API.
 // Usage: npm run build && ANTHROPIC_API_KEY=... npm start
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
 import { handleChat } from './chat.mjs'
+import { handlePractice } from './practice.mjs'
 
 const root = join(import.meta.dirname, '..', 'dist')
 const port = Number(process.env.PORT ?? 8787)
@@ -22,6 +23,7 @@ const types = {
 createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost')
   if (url.pathname === '/api/chat') return handleChat(req, res)
+  if (url.pathname === '/api/practice') return handlePractice(req, res)
   let path = normalize(join(root, decodeURIComponent(url.pathname)))
   if (!path.startsWith(root)) return res.writeHead(403).end()
   try {

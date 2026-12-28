@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:py": "python3 -m unittest discover -s tests",
     "start": "node server/index.mjs",
-    "backgrounds": "node scripts/build-backgrounds.mjs"
+    "backgrounds": "node scripts/build-backgrounds.mjs",
+    "practice-tasks": "node scripts/build-practice-tasks.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",

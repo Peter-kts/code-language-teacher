@@ -39,6 +39,7 @@ import { DEFAULT_FONT_SCALE, applyFontScale, editorFont, isLargest, isSmallest, 
 import { usePaneLayout, type LayoutMode } from './layout/usePaneLayout'
 import type { Language, RunRequest } from './types'
 import { SqlWorkspace, type SqlStatusReport } from './sql/SqlWorkspace'
+import { PRACTICE_HOME, PRACTICE_PAGES, PracticeWorkspace, type PracticeView } from './practice/PracticeWorkspace'
 import { SQL_PLAYGROUND, SQL_PROBLEMS, SQL_TOPICS, starterFor } from './sql/problems'
 
 const STARTERS: Record<Language, string> = {
@@ -73,14 +74,20 @@ const LANGUAGES: { id: Language; label: string }[] = [
 const LANGUAGE_NAME = Object.fromEntries(LANGUAGES.map((l) => [l.id, l.label])) as Record<Language, string>
 
 const LANGUAGE_KEY = 'clt.language.v1'
-// SQL is a switch of its own, so Python or JavaScript stays picked underneath for when you come back.
-const SQL_KEY = 'clt.sql.v1'
+// SQL and interview practice are sections of their own, so Python or JavaScript stays picked
+// underneath for when you come back.
+type Section = 'code' | 'sql' | 'practice'
+const SECTION_KEY = 'clt.section.v1'
+// Before there was a third section, this said whether SQL was 'on'.
+const OLD_SQL_KEY = 'clt.sql.v1'
 
-function savedSql(): boolean {
+function savedSection(): Section {
   try {
-    return localStorage.getItem(SQL_KEY) === 'on'
+    const saved = localStorage.getItem(SECTION_KEY)
+    if (saved === 'code' || saved === 'sql' || saved === 'practice') return saved
+    return localStorage.getItem(OLD_SQL_KEY) === 'on' ? 'sql' : 'code'
   } catch {
-    return false
+    return 'code'
   }
 }
 
@@ -132,6 +139,9 @@ const startingCode = (solutions: Solutions) => {
 
 const PLAY_MS = 700
 
+/** Shortcuts about the page itself, which work in every section. */
+const PAGE_COMMANDS = new Set<Command>(['showShortcuts', 'toggleTopBar', 'toggleTheme', 'toggleDesign', 'fontBigger', 'fontSmaller', 'fontReset', 'save'])
+
 const LAYOUT_OPTIONS: { mode: LayoutMode; label: string; Icon: () => ReactNode }[] = [
   { mode: 'auto', label: 'Layout: auto (stacked when the screen is taller than wide)', Icon: AutoLayoutIcon },
   { mode: 'columns', label: 'Layout: side by side', Icon: ColumnsIcon },
@@ -141,22 +151,26 @@ const LAYOUT_OPTIONS: { mode: LayoutMode; label: string; Icon: () => ReactNode }
 export default function App() {
   const [mode, setMode] = useState<string>(PLAYGROUND)
   const [language, setLanguageState] = useState<Language>(savedLanguage)
-  const [sqlOn, setSqlOnState] = useState(savedSql)
-  const setSqlOn = (on: boolean) => {
-    setSqlOnState(on)
-    // The code editor goes away while SQL shows; a new one mounts on the way back.
-    if (on) {
+  const [section, setSectionState] = useState<Section>(savedSection)
+  const sqlOn = section === 'sql'
+  const practiceOn = section === 'practice'
+  const [practiceView, setPracticeView] = useState<PracticeView>(PRACTICE_HOME)
+  const setSection = (next: Section) => {
+    setSectionState(next)
+    // The code editor goes away while another section shows; a new one mounts on the way back.
+    if (next !== 'code') {
       editorRef.current = null
       setMounted(null)
+      setPlaying(false)
     }
     try {
-      localStorage.setItem(SQL_KEY, on ? 'on' : 'off')
+      localStorage.setItem(SECTION_KEY, next)
     } catch {
       // not remembered, which is fine
     }
   }
   const setLanguage = (next: Language) => {
-    setSqlOn(false)
+    setSection('code')
     setLanguageState(next)
     // Each concept track only exists in its own language.
     if (next !== language && CONCEPTS[language].some((p) => p.id === mode)) setMode(PLAYGROUND)
@@ -276,7 +290,7 @@ export default function App() {
           ...(problem.io && { io: problem.io }),
           tag: problem.id,
         }
-  const { status, trace, error, tests, ranFor } = useRunner(request, language, !sqlOn)
+  const { status, trace, error, tests, ranFor } = useRunner(request, language, section === 'code')
   // Right after switching problems, the last results are still the old problem's until the new run lands.
   const resultsFresh = problem !== undefined && ranFor === problem.id
   // trace.code is the exact source those tests ran, even if the editor has changed since. Both languages
@@ -353,6 +367,8 @@ export default function App() {
   // In SQL, the step keys walk the query's stages, and the workspace has its own editor and chat box.
   const sqlOnRef = useRef(sqlOn)
   sqlOnRef.current = sqlOn
+  const practiceOnRef = useRef(practiceOn)
+  practiceOnRef.current = practiceOn
   const runCommand = useCallback((command: Command) => {
     const sqlCommand = sqlOnRef.current ? sqlCommandsRef.current[command] : undefined
     if (sqlCommand) sqlCommand()
@@ -364,6 +380,8 @@ export default function App() {
       if (e.defaultPrevented || e.isComposing) return
       const command = commandFor(e, focusKind(e.target instanceof Element ? e.target : null))
       if (!command) return
+      // Interview practice has no run to step through, so there Space and the arrows just scroll.
+      if (practiceOnRef.current && !PAGE_COMMANDS.has(command)) return
       // While the cheat sheet is open, only ? (to close it) and the Save block apply.
       if (shortcutsRef.current?.open && command !== 'showShortcuts' && command !== 'save') return
       e.preventDefault()
@@ -590,8 +608,8 @@ export default function App() {
     editor.focus()
   }
 
-  const shownStatus = sqlOn ? sqlStatus.status : status
-  const shownError = sqlOn ? sqlStatus.error : !!error
+  const shownStatus = practiceOn ? 'idle' : sqlOn ? sqlStatus.status : status
+  const shownError = practiceOn ? false : sqlOn ? sqlStatus.error : !!error
   const statusText =
     shownStatus === 'loading'
       ? sqlOn
@@ -605,7 +623,9 @@ export default function App() {
         ? 'Running…'
         : shownError
           ? 'Error'
-          : 'Up to date'
+          : practiceOn
+            ? 'Ready'
+            : 'Up to date'
 
   return (
     <div className={background === 'daily' ? 'app pixel-bg' : 'app'}>
@@ -630,7 +650,20 @@ export default function App() {
           </button>
         ) : (
           <header className="top">
-            {sqlOn ? (
+            {practiceOn ? (
+              <nav className="tabs" aria-label="Interview practice">
+                {PRACTICE_PAGES.map((p) => (
+                  <button
+                    key={p.id}
+                    className={practiceView.page === p.id ? 'tab active' : 'tab'}
+                    aria-current={practiceView.page === p.id ? 'page' : undefined}
+                    onClick={() => setPracticeView({ page: p.id, open: [] })}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </nav>
+            ) : sqlOn ? (
               <nav className="tabs">
                 <button className={sqlMode === PLAYGROUND ? 'tab active' : 'tab'} onClick={() => setSqlMode(PLAYGROUND)}>
                   Playground
@@ -740,8 +773,8 @@ export default function App() {
                 {LANGUAGES.map((l) => (
                   <button
                     key={l.id}
-                    className={!sqlOn && language === l.id ? 'tab active' : 'tab'}
-                    aria-pressed={!sqlOn && language === l.id}
+                    className={section === 'code' && language === l.id ? 'tab active' : 'tab'}
+                    aria-pressed={section === 'code' && language === l.id}
                     onClick={() => setLanguage(l.id)}
                   >
                     {l.label}
@@ -750,10 +783,18 @@ export default function App() {
                 <button
                   className={sqlOn ? 'tab active' : 'tab'}
                   aria-pressed={sqlOn}
-                  onClick={() => setSqlOn(true)}
+                  onClick={() => setSection('sql')}
                   title="SQL: joins, GROUP BY, window functions and the classic interview questions"
                 >
                   SQL
+                </button>
+                <button
+                  className={practiceOn ? 'tab active' : 'tab'}
+                  aria-pressed={practiceOn}
+                  onClick={() => setSection('practice')}
+                  title="Interview practice: answer questions on camera, solve a repo task and explain your code"
+                >
+                  Interview
                 </button>
               </div>
               <div className="font-size" role="group" aria-label="Text size">
@@ -776,20 +817,22 @@ export default function App() {
                   A<span aria-hidden="true">+</span>
                 </button>
               </div>
-              <div className="layout-switch" role="group" aria-label="Layout">
-                {LAYOUT_OPTIONS.map(({ mode: m, label, Icon }) => (
-                  <button
-                    key={m}
-                    className={layout.mode === m ? 'icon-btn active' : 'icon-btn'}
-                    aria-pressed={layout.mode === m}
-                    aria-label={label}
-                    title={label}
-                    onClick={() => layout.setMode(m)}
-                  >
-                    <Icon />
-                  </button>
-                ))}
-              </div>
+              {!practiceOn && (
+                <div className="layout-switch" role="group" aria-label="Layout">
+                  {LAYOUT_OPTIONS.map(({ mode: m, label, Icon }) => (
+                    <button
+                      key={m}
+                      className={layout.mode === m ? 'icon-btn active' : 'icon-btn'}
+                      aria-pressed={layout.mode === m}
+                      aria-label={label}
+                      title={label}
+                      onClick={() => layout.setMode(m)}
+                    >
+                      <Icon />
+                    </button>
+                  ))}
+                </div>
+              )}
               <button
                 className={background === 'daily' ? 'icon-btn bg-btn active' : 'icon-btn bg-btn'}
                 aria-pressed={background === 'daily'}
@@ -851,12 +894,14 @@ export default function App() {
               >
                 <KeyboardIcon />
               </button>
-              {(look === 'focus' || paper) && <ProgressMeter {...progress} subject={sqlOn ? 'SQL' : LANGUAGE_NAME[language]} />}
+              {(look === 'focus' || paper) && !practiceOn && <ProgressMeter {...progress} subject={sqlOn ? 'SQL' : LANGUAGE_NAME[language]} />}
               <span className={`status status-${shownError ? 'error' : shownStatus}`}>{statusText}</span>
             </div>
           </header>
         )}
-        {sqlOn ? (
+        {practiceOn ? (
+          <PracticeWorkspace view={practiceView} setView={setPracticeView} />
+        ) : sqlOn ? (
           <SqlWorkspace
             layout={layout}
             mode={sqlMode}
